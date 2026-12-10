@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Gigiri Bodega | Good Drinks. Good People. Great Experiences.</title>
+  <meta name="description" content="Premium drinks, unique hospitality spaces and bespoke event experiences in Gigiri, Nairobi. Shop online with delivery in Nairobi or Click & Collect.">
+  <link rel="icon" href="assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="home">
+  <div data-include="header"></div>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero-dark home-hero" style="background-image:url('assets/images/home/hero.jpg')">
+      <div class="container">
+        <h1 class="stamp-stack"><span>Good drinks.</span><span>Good people.</span><span>Great<br>experiences.</span></h1>
+        <p>The Gigiri Bodega brand brings together premium drinks, unique hospitality spaces and bespoke event experiences.</p>
+        <div class="btn-row">
+          <a class="btn btn-yellow" href="shop.html">Shop Online <i data-icon="arrow"></i></a>
+          <a class="btn btn-white" href="hospitality.html">Explore Our Spaces</a>
+          <a class="btn btn-purple" href="events.html">Plan Your Event</a>
+        </div>
+      </div>
+      <span class="location-pill"><i data-icon="pin"></i> Gigiri, Nairobi</span>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features">
+      <div class="container grid">
+        <div class="feature"><i data-icon="bottles"></i><h4>Wide Selection</h4><p>Spirits, wine, beer, mixers &amp; non-alcoholic</p></div>
+        <div class="feature"><i data-icon="truck"></i><h4>Delivery in Nairobi</h4><p>Fast, reliable delivery to your door</p></div>
+        <div class="feature"><i data-icon="bag"></i><h4>Click &amp; Collect</h4><p>Order online, collect at Gigiri</p></div>
+        <div class="feature"><i data-icon="glass"></i><h4>Unique Hospitality</h4><p>Four distinct spaces at Gigiri</p></div>
+        <div class="feature"><i data-icon="calendar"></i><h4>Event Organisation</h4><p>Private, corporate &amp; bespoke</p></div>
+        <div class="feature"><i data-icon="shield"></i><h4>Trusted Quality</h4><p>Curated, authentic brands</p></div>
+      </div>
+    </section>
+
+    <!-- SHOP BY CATEGORY -->
+    <section class="section">
+      <div class="container cat-layout">
+        <div class="reveal">
+          <div class="section-head">
+            <div><span class="eyebrow">Shop</span><h2><span class="hl">Shop by</span> Category</h2></div>
+            <a class="link-arrow" href="shop.html">View all categories <i data-icon="arrow"></i></a>
+          </div>
+          <div class="cat-grid">
+            <a class="cat-tile" href="shop.html?cat=spirits"><div class="img"><img src="assets/images/categories/spirits.jpg" alt="Spirits"></div><h4>Spirits</h4></a>
+            <a class="cat-tile" href="shop.html?cat=wine"><div class="img"><img src="assets/images/categories/wine.jpg" alt="Wine"></div><h4>Wine</h4></a>
+            <a class="cat-tile" href="shop.html?cat=beer"><div class="img"><img src="assets/images/categories/beer.jpg" alt="Beer and ciders"></div><h4>Beer &amp; Ciders</h4></a>
+            <a class="cat-tile" href="shop.html?cat=mixers"><div class="img"><img src="assets/images/categories/mixers.jpg" alt="Mixers"></div><h4>Mixers</h4></a>
+            <a class="cat-tile" href="shop.html?cat=non-alcoholic"><div class="img"><img src="assets/images/categories/non-alcoholic.jpg" alt="Non-alcoholic drinks"></div><h4>Non-Alcoholic</h4></a>
+            <a class="cat-tile" href="shop.html?cat=gifts"><div class="img"><img src="assets/images/categories/gifts.jpg" alt="Gifts and accessories"></div><h4>Gifts &amp; Accessories</h4></a>
+          </div>
+        </div>
+        <aside class="promo-tall reveal">
+          <img src="assets/images/home/curated.jpg" alt="A classic martini">
+          <div class="body">
+            <span class="eyebrow yellow">Curated selection</span>
+            <h3>Premium Drinks for Every Occasion</h3>
+            <p>From iconic classics to exciting new labels.</p>
+            <a class="btn btn-yellow btn-sm" href="shop.html">Shop Now <i data-icon="arrow"></i></a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FEATURED PRODUCTS -->
+    <section class="section bg-cream">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow">From our shelves</span><h2><span class="hl">Featured</span> Products</h2></div>
+          <div class="chips" id="featured-chips">
+            <button class="chip active" data-filter="all">All</button>
+            <button class="chip" data-filter="spirits">Spirits</button>
+            <button class="chip" data-filter="wine">Wine</button>
+            <button class="chip" data-filter="aperitif">Aperitif</button>
+            <a class="link-arrow" href="shop.html" style="margin-left:8px">View all products <i data-icon="arrow"></i></a>
+          </div>
+        </div>
+        <div class="product-grid" id="featured-grid"></div>
+      </div>
+    </section>
+
+    <!-- HOSPITALITY -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow">Hospitality</span><h2><span class="hl">Our Hospitality</span> Spaces</h2>
+            <p style="max-width:520px">Four distinct spaces at Gigiri, each with its own character. Come for a drink, stay for the company.</p></div>
+          <a class="link-arrow" href="hospitality.html">See all spaces <i data-icon="arrow"></i></a>
+        </div>
+        <div class="space-cards">
+          <a class="space-card reveal" href="hospitality.html#bodega-tavern"><img src="assets/images/hospitality/tavern.jpg" alt="Bodega Tavern"><span class="num">01</span><div class="info"><h3>Bodega Tavern</h3><p>Great drinks and good company.</p></div><span class="round-arrow"><i data-icon="arrow"></i></span></a>
+          <a class="space-card reveal" href="hospitality.html#speakeasy"><img src="assets/images/hospitality/speakeasy.jpg" alt="Speakeasy"><span class="num">02</span><div class="info"><h3>Speakeasy</h3><p>A private, members-style experience.</p></div><span class="round-arrow"><i data-icon="arrow"></i></span></a>
+          <a class="space-card reveal" href="hospitality.html#gardens"><img src="assets/images/hospitality/gardens.jpg" alt="Gardens"><span class="num">03</span><div class="info"><h3>Gardens</h3><p>Relax, connect and enjoy.</p></div><span class="round-arrow"><i data-icon="arrow"></i></span></a>
+          <a class="space-card reveal" href="hospitality.html#la-costra-nostra"><img src="assets/images/hospitality/la-costra-nostra.jpg" alt="La Costra Nostra"><span class="num">04</span><div class="info"><h3>La Costra Nostra</h3><p>Italian-inspired cocktails.</p></div><span class="round-arrow"><i data-icon="arrow"></i></span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVENTS -->
+    <section class="section bg-cream">
+      <div class="container events-home">
+        <div class="reveal">
+          <span class="eyebrow">Events</span>
+          <h2><span class="hl">Event</span> Organisation</h2>
+          <p class="muted">We plan and run events from start to finish, from intimate gatherings to large-scale celebrations, in our spaces or at yours.</p>
+          <div class="service-grid">
+            <div class="service"><i data-icon="users"></i><div><h4>Private Events</h4><p>Birthdays, anniversaries and celebrations with the people who matter.</p></div></div>
+            <div class="service"><i data-icon="briefcase"></i><div><h4>Corporate Events</h4><p>Launches, client evenings and team gatherings, handled end to end.</p></div></div>
+            <div class="service"><i data-icon="star"></i><div><h4>Bespoke Experiences</h4><p>Tastings and occasions designed around your brief.</p></div></div>
+            <div class="service"><i data-icon="van"></i><div><h4>Mobile Bodega</h4><p>The Bodega bar experience, brought to your venue.</p></div></div>
+          </div>
+          <div class="btn-row" style="align-items:center">
+            <a class="btn btn-yellow" href="events.html#plan">Plan Your Event <i data-icon="arrow"></i></a>
+            <small class="muted">Tell us the occasion. We will take it from there.</small>
+          </div>
+        </div>
+        <div class="photo-overlay reveal">
+          <img src="assets/images/events/home-events.jpg" alt="An outdoor event set up in the Gardens">
+          <div class="overlay-card">Unique spaces. <em>Unforgettable events.</em></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-include="footer"></div>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

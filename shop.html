@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop | The Gigiri Bodega</title>
+  <meta name="description" content="Premium spirits, wine, beer and gifts, delivered across Nairobi or ready to collect at Gigiri.">
+  <link rel="icon" href="assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="shop">
+  <div data-include="header"></div>
+
+  <main>
+    <section class="shop-intro">
+      <div class="container">
+        <nav class="breadcrumb"><a href="index.html">Home</a><span>/</span>Shop</nav>
+        <div class="top">
+          <div>
+            <span class="eyebrow">The Bodega Shop</span>
+            <h1><span class="hl">Shop</span></h1>
+            <p>Premium spirits, wine, beer and gifts, delivered across Nairobi or ready to collect at Gigiri.</p>
+          </div>
+          <div class="trust">
+            <span><i data-icon="truck"></i> Delivery in Nairobi</span>
+            <span><i data-icon="bag"></i> Click &amp; Collect at Gigiri</span>
+            <span><i data-icon="shield"></i> Trusted quality</span>
+          </div>
+        </div>
+        <div class="shop-cats" id="shop-cats"></div>
+      </div>
+    </section>
+
+    <section class="section" id="shop-results">
+      <div class="container shop-layout">
+        <aside class="filters" aria-label="Filters">
+          <div class="filters-head"><h3>Filters</h3><button id="clear-filters" type="button">Clear all</button></div>
+          <div class="filter-group"><h6>Category</h6><div id="cat-filters"></div></div>
+          <div class="filter-group"><h6>Price</h6>
+            <label><input type="radio" name="price" value="all" checked> All prices</label>
+            <label><input type="radio" name="price" value="under5"> Under KES 5,000</label>
+            <label><input type="radio" name="price" value="5to8"> KES 5,000 – 8,000</label>
+            <label><input type="radio" name="price" value="over8"> Over KES 8,000</label>
+          </div>
+          <div class="filter-group"><h6>Availability</h6>
+            <label><input type="checkbox" id="f-stock"> In stock only</label>
+            <label><input type="checkbox" id="f-collect"> Click &amp; Collect today</label>
+          </div>
+          <div class="help-card">
+            <span class="eyebrow yellow">Need a hand?</span>
+            <h4>Our team can help you pick the right bottle.</h4>
+            <a href="product-knowledge.html">Read Product Knowledge →</a>
+          </div>
+        </aside>
+
+        <div>
+          <div class="shop-toolbar">
+            <div style="display:flex;gap:12px;align-items:center">
+              <button class="btn btn-outline btn-sm filters-toggle" id="filters-toggle" type="button"><i data-icon="filter"></i> Filters</button>
+              <span class="muted" id="result-count"></span>
+            </div>
+            <div class="right"><label for="sort" style="margin:0;font-weight:500">Sort by</label>
+              <select id="sort">
+                <option value="featured">Featured</option>
+                <option value="low">Price: low to high</option>
+                <option value="high">Price: high to low</option>
+                <option value="name">Name A–Z</option>
+              </select>
+            </div>
+          </div>
+          <div class="product-grid" id="shop-grid"></div>
+          <p class="showing" id="showing"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-sm" style="padding-top:0">
+      <div class="container">
+        <div class="banner reveal">
+          <div class="body">
+            <span class="eyebrow yellow">Hosting something?</span>
+            <h2>Let us stock the bar for your next event</h2>
+            <p>From intimate dinners to corporate launches, our events team plans the drinks, the space and the service.</p>
+            <div class="btn-row">
+              <a class="btn btn-yellow" href="events.html#plan">Plan your event <i data-icon="arrow"></i></a>
+              <a class="btn btn-outline-light" href="product-knowledge.html">Product Knowledge</a>
+            </div>
+          </div>
+          <img src="assets/images/shop/event-bar.jpg" alt="A cocktail being served at an event">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-include="footer"></div>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

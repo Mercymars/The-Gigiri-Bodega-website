@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Event Organisation | The Gigiri Bodega</title>
+  <meta name="description" content="Private, corporate and bespoke events by The Gigiri Bodega, at our spaces in Gigiri or at your venue with the Mobile Bodega.">
+  <link rel="icon" href="assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="events">
+  <div data-include="header"></div>
+
+  <main>
+    <section class="split-hero white">
+      <div class="container">
+        <div>
+          <nav class="breadcrumb"><a href="index.html">Home</a><span>/</span>Events</nav>
+          <span class="eyebrow">Event organisation</span>
+          <h1>Your Event,<br><span class="hl">The Bodega Way</span></h1>
+          <p>From intimate private gatherings to corporate celebrations, Gigiri Bodega brings its expertise, atmosphere and signature experience to your event.</p>
+          <a class="btn btn-yellow" href="#plan">Plan Your Event <i data-icon="arrow"></i></a>
+        </div>
+        <div class="hero-photo block">
+          <img src="assets/images/events/hero.jpg" alt="Guests raising a toast at an evening event">
+          <span class="pill">Private · Corporate · Mobile Bodega</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow">What we do</span><h2><span class="hl">Our Event</span> Services</h2></div>
+          <p>Three ways to bring the Bodega to your occasion, each shaped around you.</p>
+        </div>
+        <div class="event-services">
+          <div class="event-service reveal">
+            <div class="img"><span class="n">01</span><img src="assets/images/events/private.jpg" alt="Champagne toast at a private celebration"></div>
+            <h3>Private Events</h3>
+            <p>Private celebrations and tailor-made gatherings for the moments that matter, shaped around you and your guests.</p>
+            <a class="btn btn-outline btn-sm" href="#plan" data-enquiry="Private Event">Enquire Now</a>
+          </div>
+          <div class="event-service reveal">
+            <div class="img"><span class="n">02</span><img src="assets/images/events/corporate.jpg" alt="Guests at a corporate evening"></div>
+            <h3>Corporate Events</h3>
+            <p>Professional events, company gatherings and corporate celebrations, hosted with the Bodega touch.</p>
+            <a class="btn btn-outline btn-sm" href="#plan" data-enquiry="Corporate Event">Enquire Now</a>
+          </div>
+          <div class="event-service reveal">
+            <div class="img"><span class="n">03</span><img src="assets/images/events/mobile.jpg" alt="The Mobile Bodega bar"></div>
+            <h3>Mobile Bodega</h3>
+            <p>The Bodega experience on the move, accompanying events held at other venues.</p>
+            <a class="btn btn-outline btn-sm" href="#plan" data-enquiry="Mobile Bodega">Enquire Now</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section bg-cream" id="bespoke">
+      <div class="container feature-split">
+        <img class="reveal" src="assets/images/events/bespoke.jpg" alt="A cocktail being poured">
+        <div class="reveal">
+          <span class="eyebrow">Bespoke experiences</span>
+          <h2><span class="hl">Made Around</span> Your Occasion</h2>
+          <p>Every occasion is different. Tell us what you have in mind, and let's explore how Gigiri Bodega can help bring your event to life.</p>
+          <a class="btn btn-purple" href="#plan" data-enquiry="Bespoke Experience">Let's Talk <i data-icon="arrow"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="plan">
+      <div class="container form-layout">
+        <div>
+          <span class="eyebrow">Plan your event</span>
+          <h2><span class="hl">Let's Make</span> It Happen</h2>
+          <p>Share a few details below. Our events team will get back to you to discuss your project.</p>
+          <form data-form="events" novalidate>
+            <div class="form-grid">
+              <div><label for="ev-name">Name</label><input id="ev-name" name="name" required autocomplete="name"></div>
+              <div><label for="ev-email">Email</label><input id="ev-email" name="email" type="email" required autocomplete="email"></div>
+              <div><label for="ev-phone">Phone Number</label><input id="ev-phone" name="phone" type="tel" placeholder="+254" autocomplete="tel"></div>
+              <div><label for="ev-type">Event Type</label>
+                <select id="ev-type" name="event_type" data-preselect>
+                  <option>Private Event</option><option>Corporate Event</option><option>Mobile Bodega</option><option>Bespoke Experience</option><option>Other</option>
+                </select></div>
+              <div><label for="ev-date">Preferred Date</label><input id="ev-date" name="date" type="date"></div>
+              <div><label for="ev-guests">Number of Guests</label><input id="ev-guests" name="guests" type="number" min="1" placeholder="e.g. 40"></div>
+              <div class="full"><label for="ev-loc">Event Location</label><input id="ev-loc" name="location" placeholder="At Gigiri Bodega, or tell us your venue"></div>
+              <div class="full"><label for="ev-msg">Tell Us About Your Event</label><textarea id="ev-msg" name="message" placeholder="The occasion, the atmosphere you imagine, anything we should know…"></textarea></div>
+            </div>
+            <div class="form-foot">
+              <button class="btn btn-yellow" type="submit">Send Enquiry</button>
+              <small>We will be in touch to discuss your plans.</small>
+            </div>
+            <div class="form-status" aria-live="polite"></div>
+          </form>
+        </div>
+        <div class="photo-overlay">
+          <img src="assets/images/events/form.jpg" alt="Champagne being poured into glasses">
+          <div class="overlay-card"><small>What happens next</small>We read every enquiry and come back to you to shape the event together.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-include="footer"></div>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

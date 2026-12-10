@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Knowledge | The Gigiri Bodega</title>
+  <meta name="description" content="Beyond the Bottle: stories, guides and expert insights on spirits, wine, beer, cocktails and non-alcoholic drinks.">
+  <link rel="icon" href="assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="knowledge">
+  <div data-include="header"></div>
+
+  <main>
+    <section class="hero-dark page-hero-dark" style="background-image:url('assets/images/knowledge/hero.jpg');min-height:520px">
+      <div class="k-subnav"><div class="container">
+        <span>Product Knowledge</span>
+        <nav><a href="#featured">Stories</a><a href="#library">Guides</a><a href="#library">Insights</a></nav>
+      </div></div>
+      <div class="container">
+        <nav class="breadcrumb"><a href="index.html">Home</a><span>/</span>Product Knowledge</nav>
+        <h1>Beyond <span class="hl">the Bottle</span></h1>
+        <p>Explore the world of spirits, wines and beverages through stories, guides and expert insights.</p>
+        <div class="btn-row">
+          <a class="btn btn-yellow" href="#featured">Start reading <i data-icon="down"></i></a>
+          <a class="btn btn-outline-light" href="#library">Browse the library</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow">Browse</span><h2><span class="hl">Explore by</span> Category</h2></div>
+          <p>Five ways into the world of drinks. Choose a theme to see the related articles.</p>
+        </div>
+        <div class="topic-grid" id="topic-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0" id="featured">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow">Editor's selection</span><h2><span class="hl">Featured</span> Stories</h2></div>
+        </div>
+        <div class="featured-stories" id="featured-stories"></div>
+      </div>
+    </section>
+
+    <section class="section bg-cream" id="library">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow">All articles</span><h2><span class="hl">The Knowledge</span> Library</h2></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px;flex-wrap:wrap">
+          <div class="chips" id="library-chips"></div>
+          <small class="muted" id="article-total"></small>
+        </div>
+        <div class="article-grid" id="article-grid"></div>
+        <div class="center" style="margin-top:34px">
+          <button class="btn btn-purple btn-sm" id="load-more">Load More</button>
+          <p class="showing" id="article-showing" style="margin-top:10px"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-sm">
+      <div class="container">
+        <div class="banner reverse reveal">
+          <div class="media"><img src="assets/images/knowledge/collection.jpg" alt="Shelves of bottles at the Bodega"></div>
+          <div class="body">
+            <span class="eyebrow yellow">Discover our collection</span>
+            <h2>From Knowledge to Discovery</h2>
+            <p>Discover the bottles, brands and beverages behind the stories.</p>
+            <a class="btn btn-yellow" href="shop.html">Explore the Shop <i data-icon="arrow"></i></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-include="footer"></div>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

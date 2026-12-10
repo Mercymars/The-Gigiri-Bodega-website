@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | The Gigiri Bodega</title>
+  <meta name="description" content="Get in touch with The Gigiri Bodega about orders, our hospitality spaces or planning an event. Find us at the Gigiri Courtyard Craft Center, Nairobi.">
+  <link rel="icon" href="assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="contact">
+  <div data-include="header"></div>
+
+  <main>
+    <section class="split-hero">
+      <div class="container">
+        <div>
+          <nav class="breadcrumb"><a href="index.html">Home</a><span>/</span>Contact</nav>
+          <span class="eyebrow">Contact</span>
+          <h1>Let's Get <span class="hl">in Touch</span></h1>
+          <p>Whether you're looking for your favourite drinks, exploring our spaces or planning something special, we'd love to hear from you.</p>
+          <div class="btn-row">
+            <a class="btn btn-yellow" href="#message">Send a message</a>
+            <a class="btn btn-outline" href="#find-us">Find us</a>
+          </div>
+        </div>
+        <div class="hero-photo blob"><img src="assets/images/contact/hero.jpg" alt="The bar shelves at The Gigiri Bodega"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <span class="eyebrow">Choose a topic</span>
+        <h2><span class="hl">How Can</span> We Help?</h2>
+        <div class="help-cards" style="margin-top:30px">
+          <div class="card reveal"><img src="assets/images/contact/shop.jpg" alt="Bottles on the shop shelves"><div class="body">
+            <h3>Shop &amp; Orders</h3><p>For product enquiries, online orders, delivery or Click &amp; Collect.</p>
+            <a class="btn btn-outline btn-sm" href="#message" data-enquiry="Shop & Orders">Shop Enquiries</a></div></div>
+          <div class="card reveal"><img src="assets/images/contact/hospitality.jpg" alt="Seating inside a Bodega space"><div class="body">
+            <h3>Hospitality</h3><p>Questions about our spaces, visits or hospitality experiences.</p>
+            <a class="btn btn-outline btn-sm" href="#message" data-enquiry="Hospitality">Hospitality Enquiries</a></div></div>
+          <div class="card reveal"><img src="assets/images/contact/events.jpg" alt="Guests toasting at an event"><div class="body">
+            <h3>Events</h3><p>Planning a private event, corporate gathering or bespoke experience?</p>
+            <a class="btn btn-outline btn-sm" href="events.html#plan">Event Enquiries</a></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section bg-cream" id="message">
+      <div class="container form-layout form-right">
+        <div>
+          <span class="eyebrow">Write to us</span>
+          <h2><span class="hl">Send Us</span> a Message</h2>
+          <p>Tell us a little about what you need and our team will get back to you.</p>
+          <small class="muted">We only use your details to reply to your message.</small>
+        </div>
+        <form class="form-card" data-form="contact" novalidate>
+          <div class="form-grid">
+            <div><label for="c-name">Full Name</label><input id="c-name" name="name" required autocomplete="name"></div>
+            <div><label for="c-email">Email Address</label><input id="c-email" name="email" type="email" required autocomplete="email"></div>
+            <div><label for="c-phone">Phone Number <span class="opt">(optional)</span></label><input id="c-phone" name="phone" type="tel" placeholder="+254" autocomplete="tel"></div>
+            <div><label for="c-type">Enquiry Type</label>
+              <select id="c-type" name="enquiry_type" data-preselect>
+                <option>General Enquiry</option><option>Shop &amp; Orders</option><option>Hospitality</option><option>Events</option>
+              </select></div>
+            <div class="full"><label for="c-subject">Subject</label><input id="c-subject" name="subject"></div>
+            <div class="full"><label for="c-msg">Your Message</label><textarea id="c-msg" name="message" required></textarea></div>
+          </div>
+          <div class="form-foot"><button class="btn btn-yellow" type="submit">Send Message</button></div>
+          <div class="form-status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container reach">
+        <div>
+          <span class="eyebrow">Contact details</span>
+          <h2><span class="hl">Reach Us</span> Directly</h2>
+          <div class="wa-card">
+            <i data-icon="whatsapp"></i>
+            <div><b>Chat with us on WhatsApp</b><small>The quickest way to reach the team.</small></div>
+            <a class="btn btn-yellow btn-sm" data-site-link="whatsapp">Open WhatsApp</a>
+          </div>
+        </div>
+        <ul class="contact-list">
+          <li><i data-icon="phone"></i><b>PHONE</b><a data-site-link="phone" data-site="phone"></a></li>
+          <li><i data-icon="mail"></i><b>EMAIL</b><a data-site-link="email" data-site="email"></a></li>
+          <li><i data-icon="whatsapp"></i><b>WHATSAPP</b><a data-site-link="whatsapp">Message us on WhatsApp</a></li>
+          <li><i data-icon="instagram"></i><b>INSTAGRAM</b><a data-site-link="instagram">@gigiribodega</a></li>
+          <li><i data-icon="facebook"></i><b>FACEBOOK</b><a data-site-link="facebook">The Gigiri Bodega</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0" id="find-us">
+      <div class="container">
+        <span class="eyebrow">Visit</span>
+        <h2><span class="hl">Find</span> Us</h2>
+        <div class="find-us" style="margin-top:26px">
+          <div class="map"><iframe id="map-frame" title="Map to The Gigiri Bodega" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+          <div class="address-card">
+            <span class="small-label" style="margin-top:0">Address</span>
+            <h3>Gigiri Courtyard Craft Center<br>Gigiri Lane, Nairobi, Kenya</h3>
+            <span class="small-label">Opening hours</span>
+            <p data-site="hours"></p>
+            <a class="btn btn-purple" id="directions" target="_blank" rel="noopener">Get Directions <i data-icon="external"></i></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-sm" style="padding-top:0">
+      <div class="container">
+        <div class="cta-strip">
+          <div><h3>We look forward to welcoming you</h3><p>Explore our drinks, discover our spaces or start planning your next celebration.</p></div>
+          <div class="btn-row">
+            <a class="btn btn-yellow" href="shop.html">Shop Online</a>
+            <a class="btn btn-outline-light" href="hospitality.html">Explore Our Spaces</a>
+            <a class="btn btn-outline-light" href="events.html">Plan Your Event</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-include="footer"></div>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
