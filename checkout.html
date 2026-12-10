@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | The Gigiri Bodega</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="checkout">
+  <div data-include="header"></div>
+
+  <main class="section bg-cream app-page">
+    <div class="container">
+      <nav class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="shop.html">Shop</a><span>/</span>Checkout</nav>
+      <span class="eyebrow">Secure checkout</span>
+      <h1><span class="hl">Checkout</span></h1>
+      <div id="notice" class="notice" hidden></div>
+
+      <div class="checkout-grid" id="checkout" hidden>
+        <form id="checkout-form" class="form-card" novalidate>
+          <h3>1. How would you like it?</h3>
+          <div class="choice-cards">
+            <label class="choice"><input type="radio" name="fulfilment" value="delivery" checked>
+              <span><b><i data-icon="truck"></i> Delivery in Nairobi</b><small id="delivery-hint"></small></span></label>
+            <label class="choice"><input type="radio" name="fulfilment" value="collect">
+              <span><b><i data-icon="bag"></i> Click &amp; Collect</b><small>Free · collect at Gigiri Courtyard Craft Center</small></span></label>
+          </div>
+
+          <h3 style="margin-top:28px">2. Your details</h3>
+          <div class="form-grid">
+            <div><label for="co-name">Full name</label><input id="co-name" required autocomplete="name"></div>
+            <div><label for="co-phone">Phone number</label><input id="co-phone" type="tel" required placeholder="+254 7XX XXX XXX" autocomplete="tel"></div>
+            <div class="full" id="address-wrap"><label for="co-address">Delivery address</label>
+              <textarea id="co-address" rows="3" placeholder="Estate, street, building, house number, landmark"></textarea></div>
+            <div class="full"><label for="co-notes">Notes for the team <span class="opt">(optional)</span></label>
+              <input id="co-notes" placeholder="e.g. call on arrival, gift message"></div>
+          </div>
+
+          <h3 style="margin-top:28px">3. Payment</h3>
+          <div class="pay-box">
+            <i data-icon="shield"></i>
+            <div><b>Pay with M-Pesa or card via DPO Pay</b>
+              <small>You'll be taken to DPO's secure page to pay. Choose M-Pesa and enter your number, or pay by card. Then you'll come back here automatically.</small></div>
+          </div>
+          <label class="check"><input type="checkbox" id="co-adult" required> I confirm I am 18 or older and will show ID on delivery or collection if asked.</label>
+          <button class="btn btn-yellow btn-block" type="submit" id="pay-btn" style="margin-top:16px">Pay securely</button>
+          <div class="form-status" aria-live="polite"></div>
+        </form>
+
+        <aside class="summary form-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 style="margin:0">Your order</h3>
+            <button class="linkish" type="button" id="edit-cart">Edit cart</button>
+          </div>
+          <ul class="order-lines" id="summary-lines"></ul>
+          <div class="sum-row"><span>Subtotal</span><span id="sum-sub"></span></div>
+          <div class="sum-row"><span>Delivery</span><span id="sum-del"></span></div>
+          <div class="sum-row total"><span>Total</span><span id="sum-total"></span></div>
+          <p class="muted" style="font-size:.8rem;margin:14px 0 0">Prices and stock are confirmed when you pay. 18+ only. Please drink responsibly.</p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div data-include="footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/checkout.js"></script>
+</body>
+</html>

@@ -1,150 +1,237 @@
-# The Gigiri Bodega Website
+# The Gigiri Bodega Website — Setup & Care Guide
 
-A 7-page website for The Gigiri Bodega, built in plain HTML, CSS and JavaScript.
-It needs no database and no build step, so it can run on GitHub Pages for free and move to any other host later without a redesign.
+The full Bodega website with a working online shop:
 
-**Pages:** Home · Shop · Hospitality · Events · Product Knowledge · About · Contact
+- **Customers** create an account, shop, check out and pay with **M-Pesa or card through DPO Pay**. They can see their order history and click **Order again**.
+- **The Bodega team** sees every paid order instantly in the **Staff dashboard**, with a sound alert and optional email. From the same dashboard the team updates order status, prices, stock and product photos.
+- Stock goes down automatically when an order is paid.
 
----
+## How it fits together
 
-## 1. What's in the folder
+| Part | What it does | Cost |
+|---|---|---|
+| **GitHub Pages** | Hosts the website pages | Free |
+| **Supabase** | Customer accounts, orders, products, photos, and the secure payment code | Free to start (see section 9) |
+| **DPO Pay** | Takes the payment (M-Pesa, cards) | DPO's fees per transaction |
 
 ```
 gigiri-bodega/
-├── index.html               Home
-├── shop.html                Shop (filters, sorting, cart)
-├── hospitality.html         The four spaces
-├── events.html              Event services + enquiry form
-├── product-knowledge.html   Articles library
-├── about.html               Our story, logo meaning, values
-├── contact.html             Contact form, details, map
-├── assets/
-│   ├── css/style.css        All styling (brand colours at the top)
-│   ├── js/data.js           ← EDIT THIS: contact details, products, prices, articles
-│   ├── js/main.js           Header, footer, cart, forms (no need to edit)
-│   └── images/              Placeholder images, to be replaced with real photos
-└── README.md                This guide
+├── index.html, shop.html, hospitality.html, events.html,
+│   product-knowledge.html, about.html, contact.html   ← website pages
+├── account.html          ← customer log in / sign up / order history
+├── checkout.html         ← checkout
+├── order-complete.html   ← "thank you" page after paying
+├── admin.html            ← STAFF DASHBOARD (orders, products, photos)
+├── assets/js/config.js   ← paste your 2 Supabase keys here (step 3)
+├── assets/js/data.js     ← contact details, articles
+└── supabase/
+    ├── setup.sql                         ← database (step 2)
+    └── functions/create-order/index.ts   ← payment code (step 5)
+        functions/verify-payment/index.ts ← payment check (step 5)
 ```
+
+Do the steps in order. Steps 1–6 can all be done **now**, before the DPO details arrive. Step 7 is for when DPO sends them.
 
 ---
 
-## 2. Put the website on GitHub (no coding tools needed)
+## Step 1 — Put the new code on GitHub
 
-### Step 1: Create a GitHub account
-Go to **https://github.com** and sign up (free). Choose a username such as `gigiribodega`.
-
-### Step 2: Create a repository
-1. Click the **+** at the top right, then **New repository**.
-2. Repository name: `gigiri-bodega`
-3. Set it to **Public** (free GitHub Pages hosting needs a public repository).
-4. Tick **Add a README file**.
-5. Click **Create repository**.
-
-### Step 3: Upload the files
 1. Unzip `gigiri-bodega.zip` on your computer.
-2. In your new repository, click **Add file → Upload files**.
-3. Open the unzipped `gigiri-bodega` folder, select **everything inside it** (the `.html` files, the `assets` folder and `README.md`), and drag it into the upload area.
-   - Drag the *contents* of the folder, not the folder itself, so that `index.html` sits at the top level of the repository.
-   - Use Chrome or Edge, which keep the folder structure when you drag folders in.
-4. Write a short message, e.g. `First version of the website`, and click **Commit changes**.
-5. When GitHub asks whether to replace the existing README, say yes.
+2. Open your repository on GitHub (`github.com/Mercymars/The-Gigiri-Bodega-website`).
+3. Click **Add file → Upload files**.
+4. Open the unzipped `gigiri-bodega` folder, select **everything inside** (Ctrl + A or Cmd + A) and drag it onto the upload box. Include the new `supabase` folder.
+5. Type `Add online shop` as the message, then click **Commit changes**. Files with the same name are replaced automatically.
+6. Wait for the green tick under **Actions**. The site is updated.
 
-### Step 4: Turn on GitHub Pages (makes the site live)
-1. In the repository, go to **Settings → Pages** (left menu).
-2. Under **Build and deployment → Source**, choose **Deploy from a branch**.
-3. Branch: **main**, folder: **/ (root)**, then click **Save**.
-4. Wait 1–2 minutes and refresh. A link appears at the top:
-   `https://YOUR-USERNAME.github.io/gigiri-bodega/`
-
-That link is the live website.
-
-### Step 5 (optional): Use your own domain, e.g. www.gigiribodega.co.ke
-1. In **Settings → Pages → Custom domain**, type the domain and click **Save**.
-2. At your domain provider, add a **CNAME** record:
-   `www` → `YOUR-USERNAME.github.io`
-3. For the bare domain (`gigiribodega.co.ke`), add four **A** records pointing to:
-   `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-4. Back on GitHub, tick **Enforce HTTPS** once it becomes available. This can take up to 24 hours.
+> The shop keeps working in "display mode" until Step 3 is done.
 
 ---
 
-## 3. Make changes later
+## Step 2 — Create the Supabase project and database
 
-Every change follows the same pattern: open the file on GitHub, click the **pencil icon (Edit)**, make the change and click **Commit changes**. The live site updates in about a minute.
+1. Go to **https://supabase.com** and click **Start your project**. Sign up with GitHub (easiest) or an email address.
+2. Click **New project**:
+   - **Name:** `gigiri-bodega`
+   - **Database password:** click **Generate a password** and **save it somewhere safe**.
+   - **Region:** pick the one closest to Kenya that's offered (for example a Europe region).
+   - Click **Create new project** and wait 1–2 minutes.
+3. In the left menu click **SQL Editor**, then **New query**.
+4. On GitHub (or on your computer), open `supabase/setup.sql`, copy **all** of it, and paste it into the SQL Editor.
+5. Click **Run**. You should see **Success. No rows returned.**
 
-### Contact details, WhatsApp, social links
-Open `assets/js/data.js` and fill in the `SITE` section at the top:
-
-```js
-phone: "+254 712 345 678",
-email: "hello@gigiribodega.co.ke",
-whatsapp: "254712345678",      // digits only, no + or spaces
-instagram: "https://instagram.com/gigiribodega",
-hours: "Mon–Sun, 10:00 – 23:00",
-```
-These update automatically on every page (footer, contact page, WhatsApp buttons).
-
-### Add or change a product
-In `data.js`, find `PRODUCTS` and copy one line, then change the details:
-
-```js
-{ id: "tanqueray-gin", name: "Tanqueray London Dry Gin", type: "Gin", category: "spirits",
-  size: "750 ml", price: 4800, image: "assets/images/products/tanqueray-gin.jpg",
-  badge: "", stock: "in", collect: true, featured: false },
-```
-- `category`: `spirits`, `wine`, `beer`, `mixers`, `non-alcoholic` or `gifts`
-- `stock`: `in`, `low` or `out`
-- `featured: true` shows it on the Home page
-- Make sure each line ends with a comma.
-
-Then upload the bottle photo to `assets/images/products/` with the same file name.
-
-### Add an article (Product Knowledge)
-In `data.js`, find `ARTICLES` and add a line the same way. Put the link to the full article in `url`. While `url` is empty, the "Read Article" button shows as "coming soon".
-
-### Replace the placeholder images
-Every placeholder image shows its own file path (e.g. *Replace: hospitality/gardens.jpg*).
-1. Rename your real photo to **exactly** that name (lower case, `.jpg`).
-2. On GitHub, open that folder (e.g. `assets/images/hospitality`), click **Add file → Upload files**, drop the photo in and commit. It replaces the placeholder.
-
-Tips: product photos work best portrait (4:5) on a white or light background; keep each image under about 400 KB (use https://squoosh.app to shrink them).
-
-### Use the real logo
-Upload the logo as `assets/images/logo.png`, then in `assets/js/main.js` follow the comment under `const LOGO` (one line to swap). Upload a small square version as `assets/images/favicon.png` for the browser tab icon.
+This creates the tables for customers, products, orders and photos, plus the security rules. It also adds the 12 starter products.
 
 ---
 
-## 4. Connect the forms (so enquiries reach your email)
+## Step 3 — Connect the website to Supabase
 
-GitHub Pages can't send emails by itself, so the forms use **Formspree** (free for up to 50 submissions a month).
-
-1. Sign up at **https://formspree.io** with the email that should receive enquiries.
-2. Create three forms: *Contact*, *Events* and *Newsletter*. Each gives you a link like `https://formspree.io/f/abcdwxyz`.
-3. Paste them into `data.js`:
+1. In Supabase, go to **Project Settings** (gear icon, bottom left) → **API Keys**.
+2. Copy two things:
+   - **Project URL**, which looks like `https://abcdefghijk.supabase.co`. You'll also find it under **Project Settings → Data API**.
+   - The **Publishable key**, which starts with `sb_publishable_`. If you only see a **Create new API keys** button, click it first. If your project only shows the older keys, the `anon` `public` key works too.
+   - ⚠️ **Never** copy the **secret** / `service_role` key into the website.
+3. On GitHub, open `assets/js/config.js` and click the **pencil ✏️ (Edit)**.
+4. Paste them between the quotes:
    ```js
-   contactFormEndpoint: "https://formspree.io/f/xxxx",
-   eventsFormEndpoint:  "https://formspree.io/f/yyyy",
-   newsletterEndpoint:  "https://formspree.io/f/zzzz",
+   supabaseUrl: "https://abcdefghijk.supabase.co",
+   supabaseKey: "sb_publishable_xxxxxxxxxxxx",
    ```
-Until this is done, the forms open WhatsApp with the message filled in (once the WhatsApp number is set), so no enquiry is lost.
+5. Click **Commit changes**.
 
 ---
 
-## 5. How the shop works today, and next step
+## Step 4 — Set up customer log-in emails
 
-- Visitors browse, filter, add to cart and choose **Delivery** or **Click & Collect**.
-- **Order on WhatsApp** sends the full order (items, quantities, total) to the Bodega WhatsApp number.
-- Stock and prices are edited by hand in `data.js`.
+1. In Supabase, go to **Authentication → URL Configuration**.
+2. **Site URL:** `https://mercymars.github.io/The-Gigiri-Bodega-website`
+3. Under **Redirect URLs**, click **Add URL** and add:
+   `https://mercymars.github.io/The-Gigiri-Bodega-website/**`
+4. Click **Save**.
 
-**To take card/M-Pesa payments and deduct stock automatically**, the shop needs to be linked to a store system (Odoo eCommerce or Shopify). The design and every other page stay the same; only the "Add to cart" and checkout buttons get pointed at the store. That can be the next phase.
+These make the "confirm your email" and "reset password" links bring customers back to your site. If you later move to your own domain, add that domain here too.
 
 ---
 
-## 6. Already built in
+## Step 5 — Add the payment code (two server functions)
 
-- Mobile-friendly on phones, tablets and desktop
-- 18+ age check on first visit, and responsible-drinking notices
-- Search, category filters, price filters and sorting in the shop
-- Cart saved in the visitor's browser, with free-delivery progress (over KES 5,000)
-- Google Map and "Get Directions" for Gigiri Courtyard Craft Center
-- Page titles and descriptions set for Google search
+Do this twice, once for each function.
+
+**Function 1: `create-order`**
+1. In Supabase, click **Edge Functions** (left menu), then **Deploy a new function → Via Editor**.
+2. Name it exactly `create-order`.
+3. Delete the sample code. Open `supabase/functions/create-order/index.ts` from the zip, copy all of it and paste it in.
+4. Click **Deploy function**.
+5. Open the function's **Details** (or **Settings**) and switch **off** the JWT verification setting ("Verify JWT" / "Enforce JWT verification"). Click **Save**. The code checks who is logging in by itself, and this switch must be off for the payment return from DPO to work.
+
+**Function 2: `verify-payment`**
+Repeat steps 1–5 with the name `verify-payment` and the file `supabase/functions/verify-payment/index.ts`.
+
+**Add the settings ("secrets")**
+1. Go to **Edge Functions → Secrets**.
+2. Add the following now (name on the left, value on the right). Click **Save** after each.
+
+| Name | Value | When |
+|---|---|---|
+| `SITE_URL` | `https://mercymars.github.io/The-Gigiri-Bodega-website` | **Now** |
+| `DELIVERY_FEE` | `300` (or the real fee in KES) | **Now** |
+| `FREE_DELIVERY_OVER` | `5000` | **Now** |
+| `DPO_COMPANY_TOKEN` | from DPO | **Step 7** |
+| `DPO_SERVICE_TYPE` | the Service ID from DPO | **Step 7** |
+
+> If you change the delivery fee, also change `deliveryFee` / `freeDeliveryOver` in `assets/js/config.js` so customers see the same numbers.
+
+---
+
+## Step 6 — Create the staff account(s)
+
+1. Open the website and click the **person icon** (top right) → **Create account**. Sign up with the staff email, then click the link in the confirmation email.
+2. In Supabase, go to **Table Editor → profiles**.
+3. Find that person's row (look in the **email** column), double-click the **is_staff** box, set it to **TRUE**, and click **Save**.
+4. That person can now open the **Staff dashboard** at
+   `https://mercymars.github.io/The-Gigiri-Bodega-website/admin.html`
+   (bookmark it). There's also a **Staff dashboard** button on their My Account page.
+
+Repeat for each team member. To remove someone's access, set **is_staff** back to **FALSE**.
+
+✅ At this point accounts, the cart and the dashboard all work. Checkout shows *"We couldn't open the payment page"* until Step 7.
+
+---
+
+## Step 7 — When the DPO details arrive (leave room for this)
+
+DPO usually sends **test** details first, then **live** details once they've approved the documents.
+
+**A. Test first**
+1. In Supabase → **Edge Functions → Secrets**, add:
+   - `DPO_COMPANY_TOKEN` = the test **Company Token**
+   - `DPO_SERVICE_TYPE` = the test **Service ID / Service Type**
+2. If DPO gives you **different web addresses** for testing, also add:
+   - `DPO_API_URL` (default is `https://secure.3gdirectpay.com/API/v6/`)
+   - `DPO_PAY_URL` (default is `https://secure.3gdirectpay.com/payv2.php`)
+3. Place a test order on the website using DPO's test card or test M-Pesa details.
+4. Check that:
+   - you land on the **"Thank you, your order is confirmed!"** page,
+   - the order appears in the **Staff dashboard** as **Paid – new**, with a sound,
+   - the product's stock went down.
+
+**B. Go live**
+1. Replace `DPO_COMPANY_TOKEN` and `DPO_SERVICE_TYPE` with the **live** values. Remove `DPO_API_URL` / `DPO_PAY_URL` if DPO says the live addresses are the defaults.
+2. Ask DPO support to make sure **M-Pesa** is switched on for the account. DPO controls which payment options appear on its page.
+3. Place one small real order and refund it through DPO.
+
+No code changes are needed for any of this. The functions read the new secrets straight away.
+
+**Optional: email the team for every paid order**
+1. Create a free account at **https://resend.com** and create an API key.
+2. Add these secrets: `RESEND_API_KEY`, `TEAM_EMAIL` (e.g. `orders@gigiribodega.co.ke`; separate several with commas).
+3. Once the Bodega's own domain is verified in Resend, add `FROM_EMAIL`, e.g. `Gigiri Bodega <orders@gigiribodega.co.ke>`.
+
+---
+
+## Step 8 — Day-to-day: handling orders
+
+Open **admin.html** and keep it open on the shop computer or tablet. Click **🔔 Sound on** once so the browser allows the alert sound.
+
+1. A new paid order appears with a **yellow border**, a beep and a pop-up message.
+2. Click the order to see the items, phone number, address and notes.
+3. Change **Status** as you work: **Preparing → Ready for collection / Out for delivery → Completed**. The customer sees the same status in My Account.
+4. Use **WhatsApp customer** to contact them, and **Team note** for internal notes.
+5. **Awaiting payment** lists people who started checkout but haven't finished. If a customer says they paid, open the order and click **Re-check payment with DPO**.
+
+---
+
+## Step 9 — Making changes later
+
+### Products, prices, stock and product photos → Staff dashboard (no GitHub)
+1. Open **admin.html** → **Products & stock**.
+2. **Change a price or stock:** type the new number in the box and click anywhere else. It saves by itself.
+3. **Change a product photo:** click **Edit → Upload photo**, choose the photo, then click **Save product**.
+4. **Add a product:** click **+ Add product**, fill it in, upload a photo, then click **Save product**.
+5. **Hide a product:** click **Edit**, untick **Visible in the shop**, then **Save**.
+6. **Feature it on the Home page:** tick **Show on the Home page**.
+
+Photo tips: portrait (4:5), light or white background, under 1 MB. Shrink big photos for free at https://squoosh.app.
+
+### Page photos (hero banners, spaces, events, about) → GitHub
+Every placeholder image shows its file name, e.g. *Replace: hospitality/gardens.jpg*.
+1. Rename your photo to **exactly** that name (lower case, `.jpg`).
+2. On GitHub, open the folder (e.g. `assets` → `images` → `hospitality`).
+3. Click **Add file → Upload files**, drag the photo in, then **Commit changes**. It replaces the placeholder.
+4. The site updates in about a minute. Press **Ctrl + F5** to see it.
+
+### Page text (headings, descriptions, opening hours) → GitHub
+1. On GitHub, click the page file, e.g. `hospitality.html`.
+2. Click the **pencil ✏️**.
+3. Press **Ctrl + F** to find the words you want to change. Change **only the words** between the `>` and `<` symbols.
+4. Click **Commit changes**.
+
+### Contact details, WhatsApp, social links, articles → `assets/js/data.js`
+Edit it on GitHub with the pencil, the same way. Every page updates automatically.
+
+### The logo
+Upload it as `assets/images/logo.png`. Then in `assets/js/main.js`, follow the note just under `const LOGO`.
+
+> **Tip:** if a change breaks something, open the file on GitHub, click **History**, and look at the earlier version. You can copy it back.
+
+---
+
+## 10. Before going live: checklist
+
+- [ ] Real contact details, WhatsApp number and opening hours in `data.js`
+- [ ] Real products, prices, stock and photos in the Staff dashboard
+- [ ] DPO **live** details added (Step 7B), with one real test order done
+- [ ] Delivery fee confirmed (secrets + `config.js`)
+- [ ] Staff accounts created (Step 6)
+- [ ] **Upgrade Supabase to the paid plan.** Free projects are paused after about a week with no activity, which would switch the shop off.
+- [ ] **Set up custom email sending in Supabase** (Authentication → Emails → SMTP settings, for example using Resend). The built-in sender only sends a handful of emails per hour, which is fine for testing but not for real customers.
+- [ ] Privacy policy and terms pages (the footer links currently go nowhere)
+- [ ] Optional: your own domain (GitHub **Settings → Pages → Custom domain**). Then update `SITE_URL` and the Supabase **URL Configuration** to the new address.
+
+---
+
+## Security notes (for whoever maintains this)
+
+- Prices and stock are always re-checked on the server (`create-order`). A customer can't change the price in their browser.
+- An order is only marked paid after the server asks DPO directly (`verifyToken`) and the amount matches.
+- Customers can only see their own orders. Only `is_staff` accounts can change products or order statuses, and nobody can make themselves staff.
+- The DPO Company Token lives only in Supabase secrets, never in the website code.

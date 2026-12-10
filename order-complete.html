@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Order | The Gigiri Bodega</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="order">
+  <div data-include="header"></div>
+
+  <main class="section bg-cream app-page">
+    <div class="container">
+      <div class="result-card form-card" id="result">
+        <div class="result-icon" id="r-icon">…</div>
+        <h1 id="r-title">Checking your payment…</h1>
+        <p class="muted" id="r-text">This only takes a moment. Please don't close this page.</p>
+        <div class="btn-row" id="r-actions" style="justify-content:center"></div>
+      </div>
+    </div>
+  </main>
+
+  <div data-include="footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+  (async function () {
+    const B = window.Bodega; await B.ready;
+    const { sb, $, money, esc } = B;
+    const orderId = new URLSearchParams(location.search).get("order") || B.store.get("bodega_last_order", "");
+    const set = (icon, tone, title, text, actions) => {
+      $("#r-icon").textContent = icon; $("#r-icon").className = "result-icon " + tone;
+      $("#r-title").textContent = title; $("#r-text").innerHTML = text; $("#r-actions").innerHTML = actions || "";
+    };
+    if (!sb || !orderId) { set("?", "warn", "We couldn't find that order", "Check <a href='account.html'><b>My Account</b></a> for your orders.", ""); return; }
+
+    let tries = 0;
+    async function check() {
+      tries++;
+      const { data, error } = await sb.functions.invoke("verify-payment", { body: { orderId } });
+      const s = error ? "error" : data.status;
+      const num = data && data.orderNumber ? esc(data.orderNumber) : "";
+      if (s === "paid" || ["preparing", "ready", "out_for_delivery", "completed"].includes(s)) {
+        B.clearCart(); B.store.set("bodega_last_order", "");
+        set("✓", "ok", "Thank you, your order is confirmed!",
+          `Order <b>${num}</b> · ${money(data.total)} paid.<br>The Bodega team has received it and will be in touch. You can track it in My Account.`,
+          `<a class="btn btn-purple" href="account.html">View my orders</a><a class="btn btn-outline" href="shop.html">Keep shopping</a>`);
+      } else if (s === "payment_failed" || s === "cancelled") {
+        set("!", "bad", "Payment not completed",
+          "Your payment didn't go through, so you haven't been charged. Your cart is still saved.",
+          `<a class="btn btn-yellow" href="checkout.html">Try again</a><a class="btn btn-outline" href="contact.html">Contact us</a>`);
+      } else if (tries < 8) {
+        set("…", "warn", "Confirming your payment…",
+          "If you paid with M-Pesa, please approve the prompt on your phone. We'll update this page automatically.");
+        setTimeout(check, 5000);
+      } else {
+        set("…", "warn", "We're still waiting for confirmation",
+          `Order <b>${num}</b> is saved. If you've paid, it will show as paid in My Account shortly. If money left your account and this doesn't update, please contact us.`,
+          `<button class="btn btn-purple" id="again">Check again</button><a class="btn btn-outline" href="account.html">My Account</a>`);
+        $("#again").onclick = () => { tries = 0; check(); };
+      }
+    }
+    check();
+  })();
+  </script>
+</body>
+</html>

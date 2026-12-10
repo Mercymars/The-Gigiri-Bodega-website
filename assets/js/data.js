@@ -32,7 +32,10 @@ const SITE = {
 };
 
 /* ---------------------------------------------------------
-   PRODUCTS
+   PRODUCTS — STARTER LIST ONLY
+   Once the shop is connected to Supabase (config.js), products,
+   prices, stock and photos come from the STAFF DASHBOARD
+   (admin.html) and this list is no longer used.
    category: spirits | wine | beer | mixers | non-alcoholic | gifts
    stock:    "in" | "low" | "out"
    badge:    "Bestseller" | "New" | "Gift idea" | "Low stock" | ""

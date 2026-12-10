@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Account | The Gigiri Bodega</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="account">
+  <div data-include="header"></div>
+
+  <main class="section bg-cream app-page">
+    <div class="container">
+      <nav class="breadcrumb"><a href="index.html">Home</a><span>/</span>My Account</nav>
+      <div id="notice" class="notice" hidden></div>
+
+      <!-- LOGGED OUT: log in / sign up / forgot password -->
+      <section id="auth-view" class="auth-wrap" hidden>
+        <div class="auth-intro">
+          <span class="eyebrow">My account</span>
+          <h1><span class="hl">Welcome</span> to the Bodega</h1>
+          <p class="muted">Log in to check out, track your orders and re-order your favourites in a couple of taps.</p>
+          <ul class="perks">
+            <li><i data-icon="bag"></i> Faster checkout with saved details</li>
+            <li><i data-icon="calendar"></i> Your full order history</li>
+            <li><i data-icon="star"></i> One-tap "Order again"</li>
+          </ul>
+        </div>
+        <div class="form-card auth-card">
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="login" role="tab">Log in</button>
+            <button class="tab" data-tab="signup" role="tab">Create account</button>
+          </div>
+
+          <form id="login-form" class="auth-form" novalidate>
+            <label for="li-email">Email</label><input id="li-email" type="email" required autocomplete="email">
+            <label for="li-pass">Password</label><input id="li-pass" type="password" required autocomplete="current-password">
+            <button class="btn btn-purple btn-block" type="submit">Log in</button>
+            <button class="linkish" type="button" id="show-forgot">Forgot your password?</button>
+            <div class="form-status" aria-live="polite"></div>
+          </form>
+
+          <form id="signup-form" class="auth-form" novalidate hidden>
+            <label for="su-name">Full name</label><input id="su-name" required autocomplete="name">
+            <label for="su-email">Email</label><input id="su-email" type="email" required autocomplete="email">
+            <label for="su-phone">Phone number</label><input id="su-phone" type="tel" required placeholder="+254" autocomplete="tel">
+            <label for="su-pass">Password <span class="opt">(at least 8 characters)</span></label><input id="su-pass" type="password" required minlength="8" autocomplete="new-password">
+            <label class="check"><input id="su-adult" type="checkbox" required> I confirm I am 18 years or older</label>
+            <button class="btn btn-purple btn-block" type="submit">Create account</button>
+            <div class="form-status" aria-live="polite"></div>
+          </form>
+
+          <form id="forgot-form" class="auth-form" novalidate hidden>
+            <p class="muted" style="margin-top:0">Enter your email and we'll send you a link to set a new password.</p>
+            <label for="fp-email">Email</label><input id="fp-email" type="email" required autocomplete="email">
+            <button class="btn btn-purple btn-block" type="submit">Send reset link</button>
+            <button class="linkish" type="button" id="back-login">Back to log in</button>
+            <div class="form-status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- PASSWORD RESET (after clicking the email link) -->
+      <section id="recovery-view" class="auth-wrap" hidden>
+        <div class="auth-intro"><span class="eyebrow">My account</span><h1>Set a new password</h1></div>
+        <form id="recovery-form" class="form-card auth-card auth-form" novalidate>
+          <label for="rc-pass">New password <span class="opt">(at least 8 characters)</span></label>
+          <input id="rc-pass" type="password" required minlength="8" autocomplete="new-password">
+          <button class="btn btn-purple btn-block" type="submit">Save new password</button>
+          <div class="form-status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <!-- LOGGED IN -->
+      <section id="account-view" hidden>
+        <div class="account-head">
+          <div>
+            <span class="eyebrow">My account</span>
+            <h1>Hello, <span class="hl" id="hello-name">there</span></h1>
+            <p class="muted" id="hello-email"></p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-yellow" href="shop.html">Continue shopping</a>
+            <a class="btn btn-purple" href="admin.html" id="staff-link" hidden>Staff dashboard</a>
+            <button class="btn btn-outline" id="logout">Log out</button>
+          </div>
+        </div>
+
+        <div class="account-grid">
+          <div>
+            <h2 class="h3">My orders</h2>
+            <div id="orders-list" class="orders-list"><p class="muted">Loading your orders…</p></div>
+          </div>
+          <aside>
+            <form id="profile-form" class="form-card auth-form" novalidate>
+              <h3>My details</h3>
+              <label for="pf-name">Full name</label><input id="pf-name" required>
+              <label for="pf-phone">Phone number</label><input id="pf-phone" type="tel" placeholder="+254">
+              <label for="pf-address">Delivery address</label><textarea id="pf-address" rows="3" placeholder="Estate, street, building, house number"></textarea>
+              <button class="btn btn-purple btn-block" type="submit">Save details</button>
+              <div class="form-status" aria-live="polite"></div>
+            </form>
+          </aside>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div data-include="footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/account.js"></script>
+</body>
+</html>

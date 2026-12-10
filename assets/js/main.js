@@ -57,6 +57,27 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
   };
   const page = document.body.dataset.page || "";
+
+  /* ---------- Online shop connection (Supabase) ---------- */
+  const CFG = (typeof BODEGA_CONFIG !== "undefined") ? BODEGA_CONFIG : {};
+  const sb = (CFG.supabaseUrl && CFG.supabaseKey && window.supabase)
+    ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey) : null;
+  if (CFG.freeDeliveryOver) SITE.freeDeliveryOver = CFG.freeDeliveryOver;
+  let products = PRODUCTS.map((p) => ({ ...p, stock_qty: p.stock === "out" ? 0 : 99 }));
+
+  // Turns a database row into the shape the site uses
+  const fromRow = (r) => ({
+    id: r.id, name: r.name, type: r.type, category: r.category, size: r.size, price: r.price,
+    image: r.image_url || "assets/images/products/placeholder.jpg", badge: r.badge || "",
+    stock_qty: r.stock_qty, stock: r.stock_qty <= 0 ? "out" : r.stock_qty <= 5 ? "low" : "in",
+    collect: r.collect, featured: r.featured
+  });
+  async function loadProducts() {
+    if (!sb) return;
+    const { data, error } = await sb.from("products").select("*").eq("active", true).order("sort").order("name");
+    if (error) { console.error("Could not load products", error); return; }
+    products = data.map(fromRow);
+  }
   const waLink = (text) => SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}` : "";
 
   function toast(msg) {
@@ -97,7 +118,7 @@
         </ul>
         <div class="nav-icons">
           <button class="icon-btn" id="search-toggle" aria-label="Search"><i data-icon="search"></i></button>
-          <a class="icon-btn" href="contact.html" aria-label="Account and help"><i data-icon="user"></i></a>
+          <a class="icon-btn" href="account.html" id="account-link" aria-label="My account" title="My account"><i data-icon="user"></i></a>
           <button class="icon-btn" id="cart-open" aria-label="Open cart"><i data-icon="bag"></i><span class="cart-count" id="cart-count">0</span></button>
           <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false"><i data-icon="menu"></i></button>
         </div>
@@ -211,7 +232,7 @@
      connected to Odoo / Shopify.
      ========================================================= */
   let cart = store.get("bodega_cart", []);
-  const findProduct = (id) => PRODUCTS.find((p) => p.id === id);
+  const findProduct = (id) => products.find((p) => p.id === id);
 
   function renderCartShell() {
     const wrap = document.createElement("div");
@@ -231,13 +252,18 @@
   function openCart() { $("#cart-drawer").classList.add("open"); $("#cart-drawer").setAttribute("aria-hidden", "false"); $("#cart-backdrop").classList.add("open"); }
   function closeCart() { const d = $("#cart-drawer"); if (!d) return; d.classList.remove("open"); d.setAttribute("aria-hidden", "true"); $("#cart-backdrop").classList.remove("open"); }
 
-  function addToCart(id) {
+  function addToCart(id, qty) {
+    const p = findProduct(id); if (!p) return;
     const line = cart.find((l) => l.id === id);
-    if (line) line.qty += 1; else cart.push({ id, qty: 1 });
-    saveCart(); const p = findProduct(id); toast(`${p ? p.name : "Item"} added to cart`);
+    const want = (line ? line.qty : 0) + (qty || 1);
+    if (want > p.stock_qty) { toast(p.stock_qty > 0 ? `Only ${p.stock_qty} left in stock` : `${p.name} is out of stock`); return; }
+    if (line) line.qty = want; else cart.push({ id, qty: qty || 1 });
+    saveCart(); toast(`${p.name} added to cart`);
   }
   function changeQty(id, d) {
     const line = cart.find((l) => l.id === id); if (!line) return;
+    const p = findProduct(id);
+    if (d > 0 && p && line.qty + d > p.stock_qty) { toast(`Only ${p.stock_qty} left in stock`); return; }
     line.qty += d; if (line.qty <= 0) cart = cart.filter((l) => l.id !== id);
     saveCart();
   }
@@ -254,7 +280,7 @@
       foot.innerHTML = ""; return;
     }
     let total = 0;
-    items.innerHTML = cart.map((l) => {
+    items.innerHTML = cart.filter((l) => findProduct(l.id)).map((l) => {
       const p = findProduct(l.id); total += p.price * l.qty;
       return `<div class="cart-item">
         <img src="${p.image}" alt="">
@@ -265,6 +291,14 @@
       </div>`;
     }).join("");
     const left = SITE.freeDeliveryOver - total;
+    if (sb) {
+      foot.innerHTML = `
+        <div class="cart-row"><span>Subtotal</span><span>${money(total)}</span></div>
+        <div class="cart-note">${left > 0 ? `Add ${money(left)} more for free delivery in Nairobi.` : "You qualify for free delivery in Nairobi."}</div>
+        <a class="btn btn-yellow btn-block" href="checkout.html">Proceed to checkout <i data-icon="arrow"></i></a>
+        <p class="cart-note" style="margin:10px 0 0;text-align:center">Pay securely with M-Pesa or card via DPO Pay. 18+ only.</p>`;
+      paintIcons(foot); bindCartButtons(items); return;
+    }
     foot.innerHTML = `
       <div class="cart-row"><span>Subtotal</span><span>${money(total)}</span></div>
       <div class="cart-note">${left > 0 ? `Add ${money(left)} more for free delivery in Nairobi.` : "You qualify for free delivery in Nairobi."}</div>
@@ -274,10 +308,7 @@
       </div>
       <button class="btn btn-yellow btn-block" id="checkout"><i data-icon="whatsapp"></i> Order on WhatsApp</button>
       <p class="cart-note" style="margin:10px 0 0;text-align:center">You must be 18+ to order. ID may be checked on delivery or collection.</p>`;
-    paintIcons(foot);
-    $$("[data-inc]", items).forEach((b) => b.onclick = () => changeQty(b.dataset.inc, 1));
-    $$("[data-dec]", items).forEach((b) => b.onclick = () => changeQty(b.dataset.dec, -1));
-    $$("[data-rm]", items).forEach((b) => b.onclick = () => { cart = cart.filter((l) => l.id !== b.dataset.rm); saveCart(); });
+    paintIcons(foot); bindCartButtons(items);
     $("#checkout").onclick = () => {
       const mode = ($('input[name="fulfil"]:checked') || {}).value || "";
       const lines = cart.map((l) => { const p = findProduct(l.id); return `• ${l.qty} × ${p.name} (${p.size}) – ${money(p.price * l.qty)}`; });
@@ -286,6 +317,25 @@
       if (link) window.open(link, "_blank", "noopener");
       else toast("WhatsApp number not set yet — add it in data.js");
     };
+  }
+
+  function bindCartButtons(items) {
+    $$("[data-inc]", items).forEach((b) => b.onclick = () => changeQty(b.dataset.inc, 1));
+    $$("[data-dec]", items).forEach((b) => b.onclick = () => changeQty(b.dataset.dec, -1));
+    $$("[data-rm]", items).forEach((b) => b.onclick = () => { cart = cart.filter((l) => l.id !== b.dataset.rm); saveCart(); });
+  }
+
+  /* ---------- Show the customer's name on the account icon ---------- */
+  async function initAuthState() {
+    if (!sb) return;
+    const setLink = (session) => {
+      const a = $("#account-link"); if (!a) return;
+      a.title = session ? "My account (" + session.user.email + ")" : "Log in or create an account";
+      a.classList.toggle("logged-in", !!session);
+    };
+    const { data } = await sb.auth.getSession();
+    setLink(data.session);
+    sb.auth.onAuthStateChange((_e, session) => setLink(session));
   }
 
   /* ---------- Product card ---------- */
@@ -322,7 +372,7 @@
   function initHome() {
     const grid = $("#featured-grid"); if (!grid) return;
     const draw = (f) => {
-      const list = PRODUCTS.filter((p) => p.featured && (f === "all" || p.category === f || p.type.toLowerCase() === f));
+      const list = products.filter((p) => p.featured && (f === "all" || p.category === f || p.type.toLowerCase() === f));
       grid.innerHTML = list.map(productCard).join("") || `<p class="no-results">No featured products in this group yet.</p>`;
     };
     $$("#featured-chips .chip").forEach((c) => c.addEventListener("click", () => {
@@ -336,7 +386,7 @@
     const grid = $("#shop-grid"); if (!grid) return;
     const params = new URLSearchParams(location.search);
     const state = { cats: params.get("cat") ? [params.get("cat")] : [], price: "all", inStock: false, collect: false, sort: "featured", q: (params.get("q") || "").toLowerCase() };
-    const count = (id) => PRODUCTS.filter((p) => p.category === id).length;
+    const count = (id) => products.filter((p) => p.category === id).length;
 
     $("#shop-cats").innerHTML = CATEGORIES.map((c) => `
       <a class="cat-tile" href="shop.html?cat=${c.id}" data-cat="${c.id}">
@@ -369,7 +419,7 @@
       $$("#shop-cats .cat-tile").forEach((t) => t.classList.toggle("active", state.cats.includes(t.dataset.cat)));
     }
     function draw() {
-      let list = PRODUCTS.filter((p) => {
+      let list = products.filter((p) => {
         if (state.cats.length && !state.cats.includes(p.category)) return false;
         if (state.price === "under5" && p.price >= 5000) return false;
         if (state.price === "5to8" && (p.price < 5000 || p.price > 8000)) return false;
@@ -391,7 +441,7 @@
       grid.innerHTML = list.length ? list.map(productCard).join("") + request
         : `<div class="no-results"><p>No products match these filters${state.q ? ` for “${esc(state.q)}”` : ""}.</p></div>` + request;
       $("#result-count").textContent = `${list.length} product${list.length === 1 ? "" : "s"}`;
-      $("#showing").textContent = `Showing ${list.length} of ${PRODUCTS.length} products`;
+      $("#showing").textContent = `Showing ${list.length} of ${products.length} products`;
     }
     sync(); draw();
   }
@@ -527,17 +577,36 @@
     els.forEach((e) => io.observe(e));
   }
 
+  /* ---------- Shared tools for account / checkout / staff pages ---------- */
+  let readyResolve;
+  window.Bodega = {
+    sb, money, esc, icon, paintIcons, toast, $, $$, store,
+    ready: new Promise((r) => (readyResolve = r)),
+    get products() { return products; },
+    findProduct,
+    getCart: () => cart.filter((l) => findProduct(l.id)),
+    clearCart: () => { cart = []; saveCart(); },
+    addToCart,
+    openCart,
+    config: CFG
+  };
+
   /* ---------- Start ---------- */
   renderHeader();
   renderFooter();
   renderCartShell();
   fillSiteDetails();
-  initHome();
-  initShop();
   initKnowledge();
   initForms();
   paintIcons();
-  updateCart();
   initReveal();
   initAgeGate();
+  initAuthState();
+  loadProducts().finally(() => {
+    initHome();
+    initShop();
+    updateCart();
+    paintIcons();
+    readyResolve();
+  });
 })();

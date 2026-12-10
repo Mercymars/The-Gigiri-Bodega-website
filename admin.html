@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff Dashboard | The Gigiri Bodega</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="admin" class="admin">
+  <div data-include="header"></div>
+
+  <main class="section-sm bg-cream app-page">
+    <div class="container">
+      <div id="notice" class="notice" hidden></div>
+
+      <!-- Staff login -->
+      <form id="staff-login" class="form-card auth-card auth-form" style="max-width:420px;margin:40px auto" hidden novalidate>
+        <span class="eyebrow">Bodega team</span>
+        <h1 style="font-size:2rem">Staff dashboard</h1>
+        <label for="sl-email">Email</label><input id="sl-email" type="email" required autocomplete="email">
+        <label for="sl-pass">Password</label><input id="sl-pass" type="password" required autocomplete="current-password">
+        <button class="btn btn-purple btn-block" type="submit">Log in</button>
+        <div class="form-status" aria-live="polite"></div>
+      </form>
+
+      <section id="dash" hidden>
+        <div class="account-head">
+          <div><span class="eyebrow">Bodega team</span><h1 style="font-size:2.2rem">Staff dashboard</h1></div>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" id="sound-toggle" title="Play a sound when a new paid order arrives">🔔 Sound on</button>
+            <button class="btn btn-outline btn-sm" id="staff-logout">Log out</button>
+          </div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="tabs big" role="tablist">
+          <button class="tab active" data-tab="orders">Orders <span class="count" id="active-count"></span></button>
+          <button class="tab" data-tab="products">Products &amp; stock</button>
+        </div>
+
+        <!-- ORDERS -->
+        <div id="tab-orders">
+          <div class="toolbar">
+            <div class="chips" id="order-filters">
+              <button class="chip active" data-f="active">To fulfil</button>
+              <button class="chip" data-f="pending_payment">Awaiting payment</button>
+              <button class="chip" data-f="completed">Completed</button>
+              <button class="chip" data-f="problem">Failed / cancelled</button>
+              <button class="chip" data-f="all">All</button>
+            </div>
+            <input type="search" id="order-search" placeholder="Search order no., name or phone" style="max-width:280px">
+          </div>
+          <div id="orders" class="admin-orders"></div>
+        </div>
+
+        <!-- PRODUCTS -->
+        <div id="tab-products" hidden>
+          <div class="toolbar">
+            <input type="search" id="product-search" placeholder="Search products" style="max-width:280px">
+            <button class="btn btn-yellow btn-sm" id="add-product">+ Add product</button>
+          </div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead><tr><th></th><th>Product</th><th>Category</th><th>Price (KES)</th><th>Stock</th><th>On site</th><th></th></tr></thead>
+              <tbody id="product-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Product editor -->
+  <div class="drawer-backdrop" id="pe-backdrop"></div>
+  <aside class="cart-drawer product-editor" id="pe" aria-hidden="true">
+    <div class="cart-head"><h3 id="pe-title">Edit product</h3><button class="icon-btn" id="pe-close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <form id="pe-form" class="cart-items auth-form" novalidate>
+      <div class="pe-photo">
+        <img id="pe-img" alt="">
+        <label class="btn btn-outline btn-sm" style="margin:0">Upload photo<input type="file" id="pe-file" accept="image/*" hidden></label>
+        <small class="muted">Portrait photo (4:5), light background, under 1 MB.</small>
+      </div>
+      <label for="pe-name">Product name</label><input id="pe-name" required>
+      <div class="form-grid">
+        <div><label for="pe-type">Type</label><input id="pe-type" placeholder="e.g. Gin, Red Wine"></div>
+        <div><label for="pe-cat">Category</label>
+          <select id="pe-cat">
+            <option value="spirits">Spirits</option><option value="wine">Wine</option><option value="beer">Beer &amp; Ciders</option>
+            <option value="mixers">Mixers</option><option value="non-alcoholic">Non-Alcoholic</option><option value="gifts">Gifts &amp; Accessories</option>
+          </select></div>
+        <div><label for="pe-size">Size</label><input id="pe-size" placeholder="e.g. 750 ml"></div>
+        <div><label for="pe-price">Price (KES)</label><input id="pe-price" type="number" min="0" step="1" required></div>
+        <div><label for="pe-stock">Stock quantity</label><input id="pe-stock" type="number" min="0" step="1" required></div>
+        <div><label for="pe-badge">Badge</label>
+          <select id="pe-badge"><option value="">None</option><option>Bestseller</option><option>New</option><option>Gift idea</option><option>Low stock</option></select></div>
+        <div><label for="pe-sort">Order on page</label><input id="pe-sort" type="number" step="1" value="100"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="pe-collect"> Available for Click &amp; Collect today</label>
+      <label class="check"><input type="checkbox" id="pe-featured"> Show on the Home page (featured)</label>
+      <label class="check"><input type="checkbox" id="pe-active"> Visible in the shop</label>
+      <button class="btn btn-purple btn-block" type="submit">Save product</button>
+      <div class="form-status" aria-live="polite"></div>
+    </form>
+  </aside>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
