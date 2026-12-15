@@ -958,3 +958,11 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.015em; }
   .cta-yellow { grid-template-columns: 1fr; padding: 28px 24px; }
   .cta-yellow .logo-card { justify-self: start; width: 140px; }
 }
+/* About CTA — half height */
+.cta-yellow { padding: 18px 40px; gap: 24px; }
+.cta-yellow h2 { font-size: clamp(1.3rem, 1.8vw, 1.6rem); margin-bottom: 4px; }
+.cta-yellow p { margin-bottom: 12px; font-size: .92rem; }
+.cta-yellow .btn { padding: 9px 18px; font-size: .85rem; }
+.cta-yellow .logo-card { width: 96px; padding: 6px; border-radius: 10px; }
+.cta-yellow .logo-card img { border-radius: 6px; }
+@media (max-width: 960px) { .cta-yellow { padding: 20px; } .cta-yellow .logo-card { width: 80px; } }
