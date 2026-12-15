@@ -1013,3 +1013,19 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.015em; }
 .home-hero p { font-size: .95rem; margin-bottom: 16px; max-width: 430px; }
 .home-hero .btn { padding: 10px 20px; }
 @media (max-width: 960px) { .home-hero { height: auto; min-height: 520px; } .home-hero .hero-photo-bg { background-position: 62% center; } }
+
+/* ===== Home hero v4: show the photo at its own shape (no zoom = sharp) ===== */
+.home-hero { height: auto; min-height: 0; aspect-ratio: 1280 / 309; max-height: 640px; }
+.home-hero .hero-photo-bg { width: 100%; opacity: 1; background-size: cover; background-position: right center; }
+.home-hero::before { background: linear-gradient(90deg, rgba(43,15,46,.6) 0%, rgba(43,15,46,.3) 30%, rgba(43,15,46,0) 45%); }
+.home-hero .stamp-stack { font-size: clamp(1.25rem, 1.9vw, 2.4rem); margin-bottom: 12px; }
+.home-hero p { font-size: clamp(.85rem, .9vw, 1rem); max-width: 400px; margin-bottom: 14px; }
+.home-hero .btn { padding: 9px 18px; font-size: .9rem; }
+@media (max-width: 1199px) {
+  .home-hero { aspect-ratio: auto; max-height: none; flex-direction: column; align-items: stretch; background: #2B0F2E; }
+  .home-hero::before { display: none; }
+  .home-hero .hero-photo-bg { position: relative; inset: auto; width: 100%; aspect-ratio: 740 / 309; background-position: right center; }
+  .home-hero > .container { padding: 28px var(--gutter) 34px; }
+  .home-hero .stamp-stack { font-size: clamp(1.5rem, 5vw, 2.2rem); }
+  .home-hero .location-pill { top: 12px; bottom: auto; right: 12px; }
+}
