@@ -418,7 +418,14 @@
       if (a > b) [a, b] = [b, a];
       state.min = a; state.max = b; state.page = 1; paintPrice(); draw();
     };
-    lo.addEventListener("input", onRange); hi.addEventListener("input", onRange);
+    lo.addEventListener("input", () => { clearBand(); onRange(); }); hi.addEventListener("input", () => { clearBand(); onRange(); });
+    // Price bands (All / Under 5,000 / 5,000–8,000 / Over 8,000) move the slider
+    const bands = $$('input[name="price-band"]');
+    const clearBand = () => bands.forEach((b) => (b.checked = false));
+    bands.forEach((b) => b.addEventListener("change", () => {
+      const [a, z] = b.value === "all" ? [0, maxPrice] : b.value.split("-").map((v, i) => (v === "" ? (i ? maxPrice : 0) : Number(v)));
+      lo.value = Math.min(a, maxPrice); hi.value = Math.min(z, maxPrice); onRange();
+    }));
     $("#price-toggle").addEventListener("click", (e) => { $(".price-body").hidden = !$(".price-body").hidden; e.currentTarget.classList.toggle("closed"); });
 
     // Search
@@ -436,7 +443,7 @@
     $("#clear-filters").addEventListener("click", (e) => {
       e.preventDefault();
       Object.assign(state, { cats: [], min: 0, max: maxPrice, q: "", page: 1 });
-      lo.value = 0; hi.value = maxPrice; sInput.value = ""; paintPrice(); sync(); draw();
+      lo.value = 0; hi.value = maxPrice; sInput.value = ""; bands.forEach((b) => (b.checked = b.value === "all")); paintPrice(); sync(); draw();
     });
     $("#filters-toggle").addEventListener("click", () => $(".filters").classList.toggle("open"));
     $("#pager").addEventListener("click", (e) => {

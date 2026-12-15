@@ -970,3 +970,19 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.015em; }
 .hero-photo-bg { width: 100%; background-position: 70% center; }
 .home-hero::before { background: linear-gradient(90deg, rgba(43,15,46,.97) 0%, rgba(43,15,46,.85) 28%, rgba(43,15,46,.35) 50%, rgba(43,15,46,0) 68%); }
 .space-card img { object-position: center 40%; }
+
+/* Shop sidebar: price bands + "Need a hand?" card */
+.price-bands label { font-size: .85rem; }
+.price-bands input { accent-color: var(--purple); }
+.need-hand { margin: 26px 0 0 14px; border-radius: 12px; padding: 18px 18px 20px; }
+.need-hand .eyebrow { font-size: .7rem; letter-spacing: .1em; }
+.need-hand h4 { font-size: 1rem; margin: 6px 0 12px; line-height: 1.3; }
+.need-hand a { color: var(--yellow); font-weight: 600; font-size: .85rem; text-decoration: underline; }
+
+/* "Hosting something?" banner — half height */
+.banner.fade { min-height: 0; align-items: stretch; }
+.banner.fade .body { padding: 30px 40px; }
+.banner.fade h2 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); margin-bottom: 8px; }
+.banner.fade p { margin-bottom: 16px; }
+.banner.fade img { height: 100%; min-height: 0; max-height: 240px; object-fit: cover; object-position: center 45%; }
+@media (max-width: 960px) { .banner.fade img { max-height: 200px; } }
