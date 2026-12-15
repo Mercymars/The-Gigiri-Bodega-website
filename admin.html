@@ -77,7 +77,8 @@
               <li>Choose that file below and click <b>Import</b>. Running it again later updates prices and stock without creating duplicates.</li>
             </ol>
             <input type="file" id="import-file" accept=".xlsx,.xls,.csv">
-            <label class="check"><input type="checkbox" id="import-vat"> The prices in this file <b>exclude</b> 16% VAT. Add VAT so customers see the VAT-inclusive price.</label>
+            <label class="check"><input type="checkbox" id="import-hide" checked> Hide products with <b>no category</b> or a price of <b>1 KSh or less</b> (bags, test items…). You can show them later with Edit → Visible in the shop.</label>
+            <label class="check"><input type="checkbox" id="import-vat" checked> The prices in this file <b>include</b> 16% VAT (normal for Odoo "Sales Price"). Remove it, so the shop shows prices <b>without VAT</b> and VAT is added at checkout. Example: 2,500.00 becomes 2,155.17.</label>
             <div id="import-preview" class="muted" style="margin:10px 0"></div>
             <div class="btn-row"><button class="btn btn-yellow btn-sm" id="import-run" disabled>Import</button><button class="btn btn-outline btn-sm" id="import-close" type="button">Close</button></div>
             <div class="form-status" id="import-status" aria-live="polite"></div>

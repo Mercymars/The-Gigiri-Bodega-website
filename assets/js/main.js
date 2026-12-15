@@ -303,14 +303,15 @@
     const left = SITE.freeDeliveryOver - total;
     if (sb) {
       foot.innerHTML = `
-        <div class="cart-row"><span>Subtotal</span><span>${money(total)}</span></div>
-        <div class="cart-note">${left > 0 ? `Add ${money(left)} more for free delivery in Nairobi.` : "You qualify for free delivery in Nairobi."}</div>
+        <div class="cart-row"><span>Subtotal <small class="muted">(excl. VAT)</small></span><span>${money(total)}</span></div>
+        <div class="cart-note">16% VAT is added at checkout. ${left > 0 ? `Add ${money(left)} more for free delivery in Nairobi.` : "You qualify for free delivery in Nairobi."}</div>
         <a class="btn btn-yellow btn-block" href="checkout.html">Proceed to checkout <i data-icon="arrow"></i></a>
         <p class="cart-note" style="margin:10px 0 0;text-align:center">Pay securely with M-Pesa or card via DPO Pay. 18+ only.</p>`;
       paintIcons(foot); bindCartButtons(items); return;
     }
     foot.innerHTML = `
-      <div class="cart-row"><span>Subtotal</span><span>${money(total)}</span></div>
+      <div class="cart-row"><span>Subtotal <small class="muted">(excl. VAT)</small></span><span>${money(total)}</span></div>
+      <div class="cart-row"><span>VAT ${Math.round((CFG.vatRate ?? 0.16) * 100)}%</span><span>${money(total * (CFG.vatRate ?? 0.16))}</span></div>
       <div class="cart-note">${left > 0 ? `Add ${money(left)} more for free delivery in Nairobi.` : "You qualify for free delivery in Nairobi."}</div>
       <div class="delivery-choice">
         <label><input type="radio" name="fulfil" value="Delivery in Nairobi" checked> Delivery</label>
@@ -322,7 +323,7 @@
     $("#checkout").onclick = () => {
       const mode = ($('input[name="fulfil"]:checked') || {}).value || "";
       const lines = cart.map((l) => { const p = findProduct(l.id); return `• ${l.qty} × ${p.name} (${p.size}) – ${money(p.price * l.qty)}`; });
-      const msg = `Hello Gigiri Bodega, I'd like to order:\n${lines.join("\n")}\n\nSubtotal: ${money(total)}\nOption: ${mode}\n\nName:\nDelivery address (if delivery):`;
+      const msg = `Hello Gigiri Bodega, I'd like to order:\n${lines.join("\n")}\n\nSubtotal (excl. VAT): ${money(total)}\nVAT: ${money(total * (CFG.vatRate ?? 0.16))}\nTotal: ${money(total * (1 + (CFG.vatRate ?? 0.16)))}\nOption: ${mode}\n\nName:\nDelivery address (if delivery):`;
       const link = waLink(msg);
       if (link) window.open(link, "_blank", "noopener");
       else toast("WhatsApp number not set yet — add it in data.js");

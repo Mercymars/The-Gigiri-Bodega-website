@@ -9,6 +9,8 @@
   await B.ready;
   const { sb, $, money, esc } = B;
   const fee = Number(B.config.deliveryFee || 0), freeOver = Number(B.config.freeDeliveryOver || 0);
+  const vatRate = Number(B.config.vatRate ?? 0.16);
+  const r2 = (n) => Math.round(n * 100) / 100;
   const notice = (msg) => { const n = $("#notice"); n.innerHTML = msg; n.hidden = !msg; };
   const params = new URLSearchParams(location.search);
 
@@ -45,12 +47,16 @@
       return `<li><span>${l.qty} × ${esc(p.name)} <small class="muted">${esc(p.size)}</small></span><span>${money(p.price * l.qty)}</span></li>`;
     }).join("");
     const del = mode() === "delivery" && sub < freeOver ? fee : 0;
+    sub = r2(sub);
+    const vat = r2(sub * vatRate);
     $("#sum-sub").textContent = money(sub);
+    $("#sum-vat-label").textContent = `VAT (${Math.round(vatRate * 100)}%)`;
+    $("#sum-vat").textContent = money(vat);
     $("#sum-del").textContent = mode() === "collect" ? "Collect – free" : del ? money(del) : "Free";
-    $("#sum-total").textContent = money(sub + del);
+    $("#sum-total").textContent = money(sub + vat + del);
     $("#address-wrap").hidden = mode() === "collect";
     $("#co-address").required = mode() === "delivery";
-    $("#pay-btn").textContent = `Pay ${money(sub + del)} securely`;
+    $("#pay-btn").textContent = `Pay ${money(sub + vat + del)} securely`;
   }
   form.addEventListener("change", draw);
   $("#edit-cart").onclick = () => B.openCart();

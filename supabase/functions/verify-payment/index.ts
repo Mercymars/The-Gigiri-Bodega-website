@@ -45,6 +45,7 @@ async function emailTeam(db: ReturnType<typeof createClient>, orderId: string) {
     <p><b>${o.fulfilment === "delivery" ? "Delivery to: " + html(o.address) : "Click &amp; Collect at Gigiri"}</b></p>
     ${o.notes ? `<p>Notes: ${html(o.notes)}</p>` : ""}
     <table cellpadding="6" style="border-collapse:collapse">${rows}
+      <tr><td>VAT</td><td align="right">${kes(o.vat ?? 0)}</td></tr>
       <tr><td>Delivery</td><td align="right">${kes(o.delivery_fee)}</td></tr>
       <tr><td><b>Total paid</b></td><td align="right"><b>${kes(o.total)}</b></td></tr></table>
     <p>Open the staff dashboard to update the order status.</p>`;

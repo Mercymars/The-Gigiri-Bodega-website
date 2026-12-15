@@ -134,6 +134,7 @@
         <div class="ao-body">
           <div>
             <ul class="order-lines">${o.order_items.map((i) => `<li><span>${i.qty} × ${esc(i.name)} <small class="muted">${esc(i.size || "")}</small></span><span>${money(i.line_total)}</span></li>`).join("")}
+              <li><span>VAT</span><span>${money(o.vat || 0)}</span></li>
               <li><span>Delivery</span><span>${money(o.delivery_fee)}</span></li>
               <li><b>Total</b><b>${money(o.total)}</b></li></ul>
           </div>
@@ -278,6 +279,7 @@
 
   /* ---------- Import products from an Odoo export (Excel or CSV) ---------- */
   let importRows = [];
+  const VAT = Number((B.config && B.config.vatRate) ?? 0.16);
   const norm = (h) => String(h || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const COLS = {
     odoo_id: ["id", "external id"],
@@ -329,12 +331,22 @@
         if (H.sku) row.sku = String(r[H.sku] || "").trim() || null;
         if (H.published) row.active = /^(true|1|yes|y)$/i.test(String(r[H.published]).trim());
         if (H.image) row.image_url = /^https:\/\//.test(String(r[H.image])) ? String(r[H.image]).trim() : null;
-        row.id = slug(row.odoo_id || row.name) || ("product-" + importRows.length);
+        // Re-use the existing product when it's already in the shop (same Odoo ID, or same name),
+        // so nothing is duplicated and its photo / "featured" setting are kept.
+        const existing = (row.odoo_id && prods.find((p) => p.odoo_id === row.odoo_id))
+          || prods.find((p) => p.name.trim().toLowerCase() === name.toLowerCase());
+        row.id = existing ? existing.id : (slug(row.odoo_id || row.name) || ("product-" + importRows.length));
+        row._junk = !row.category || row.price <= 1;
         importRows.push(row);
       }
       const ids = new Set(); importRows = importRows.filter((r) => !ids.has(r.id) && ids.add(r.id));
+      // Odoo's "Featured" website category = shown on the Home page
+      const hasFeatured = importRows.some((r) => /(^|,\s*)Featured(,|$)/.test(r.category));
+      if (hasFeatured) importRows.forEach((r) => { r.featured = /(^|,\s*)Featured(,|$)/.test(r.category); });
+      const matched = importRows.filter((r) => prods.some((p) => p.id === r.id)).length;
+      const junk = importRows.filter((r) => r._junk).length;
       const found = ["price", "stock", "webcat", "categ", "sku", "published"].filter((k) => H[k]).map((k) => H[k]).join(", ");
-      $("#import-preview").innerHTML = `Found <b>${importRows.length}</b> products. Columns used: Name, ${esc(found)}.` +
+      $("#import-preview").innerHTML = `Found <b>${importRows.length}</b> products: <b>${importRows.length - matched}</b> new, <b>${matched}</b> already in the shop (these will be updated, not duplicated). ${junk} have no category or a price of 1 KSh or less. Columns used: Name, ${esc(found)}.` +
         (!H.stock ? "<br>No stock column: stock won't change (new products start at 0, so add stock before they can be bought)." : "") +
         (!H.webcat && !H.categ ? "<br>No category column: products won't appear under shop categories." : "");
       st.textContent = ""; $("#import-run").disabled = !importRows.length;
@@ -342,8 +354,13 @@
   });
   $("#import-run").addEventListener("click", async () => {
     const st = $("#import-status"), btn = $("#import-run"); btn.disabled = true;
-    const vat = $("#import-vat").checked;
-    const rows = importRows.map((r) => ({ ...r, price: vat ? Math.round(r.price * 1.16 * 100) / 100 : r.price }));
+    const vat = $("#import-vat").checked;   // file prices INCLUDE VAT → remove it
+    const hide = $("#import-hide").checked;
+    const rows = importRows.map(({ _junk, ...r }) => {
+      const out = { ...r, price: vat ? Math.round((r.price / (1 + VAT)) * 100) / 100 : r.price };
+      if (hide) out.active = !_junk && (r.active !== false);
+      return out;
+    });
     let done = 0;
     for (let i = 0; i < rows.length; i += 500) {
       const { error } = await sb.from("products").upsert(rows.slice(i, i + 500), { onConflict: "id", defaultToNull: false });

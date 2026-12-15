@@ -83,6 +83,7 @@ create table if not exists public.orders (
   address text,
   notes text,
   subtotal numeric(12,2) not null,
+  vat numeric(12,2) not null default 0,     -- VAT added at checkout
   delivery_fee numeric(12,2) not null default 0,
   total numeric(12,2) not null,
   status text not null default 'pending_payment' check (status in
@@ -107,6 +108,7 @@ create table if not exists public.order_items (
 alter table public.orders alter column subtotal type numeric(12,2);
 alter table public.orders alter column delivery_fee type numeric(12,2);
 alter table public.orders alter column total type numeric(12,2);
+alter table public.orders add column if not exists vat numeric(12,2) not null default 0;
 alter table public.order_items alter column unit_price type numeric(12,2);
 alter table public.order_items alter column line_total type numeric(12,2);
 create index if not exists orders_user_idx on public.orders(user_id, created_at desc);

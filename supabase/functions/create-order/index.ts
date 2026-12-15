@@ -11,7 +11,8 @@
 //   DPO_API_URL         default https://secure.3gdirectpay.com/API/v6/
 //   DPO_PAY_URL         default https://secure.3gdirectpay.com/payv2.php
 //   DELIVERY_FEE        default 300 (KSh)
-//   FREE_DELIVERY_OVER  default 5000 (KES)
+//   FREE_DELIVERY_OVER  default 5000 (KSh, before VAT)
+//   VAT_RATE            default 0.16 (16%) — shop prices exclude VAT; this is added here
 // =========================================================
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -81,13 +82,14 @@ Deno.serve(async (req) => {
     const subtotal = r2(lines.reduce((s, l) => s + l.line_total, 0));
     const deliveryFee = fulfilment === "delivery" && subtotal < Number(env("FREE_DELIVERY_OVER", "5000"))
       ? Number(env("DELIVERY_FEE", "300")) : 0;
-    const total = r2(subtotal + deliveryFee);
+    const vat = r2(subtotal * Number(env("VAT_RATE", "0.16")));
+    const total = r2(subtotal + vat + deliveryFee);
 
     // 4. Save the order
     const { data: order, error: oErr } = await db.from("orders").insert({
       user_id: user.id, customer_name: name, email: user.email, phone, fulfilment,
       address: fulfilment === "delivery" ? address : null, notes,
-      subtotal, delivery_fee: deliveryFee, total,
+      subtotal, vat, delivery_fee: deliveryFee, total,
     }).select("id, order_number").single();
     if (oErr) throw oErr;
     const { error: iErr } = await db.from("order_items").insert(lines.map((l) => ({ ...l, order_id: order.id })));
