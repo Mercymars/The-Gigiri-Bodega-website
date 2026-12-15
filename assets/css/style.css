@@ -966,3 +966,7 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.015em; }
 .cta-yellow .logo-card { width: 96px; padding: 6px; border-radius: 10px; }
 .cta-yellow .logo-card img { border-radius: 6px; }
 @media (max-width: 960px) { .cta-yellow { padding: 20px; } .cta-yellow .logo-card { width: 80px; } }
+/* Home hero: full-width venue photo (original 2880px) */
+.hero-photo-bg { width: 100%; background-position: 70% center; }
+.home-hero::before { background: linear-gradient(90deg, rgba(43,15,46,.97) 0%, rgba(43,15,46,.85) 28%, rgba(43,15,46,.35) 50%, rgba(43,15,46,0) 68%); }
+.space-card img { object-position: center 40%; }
