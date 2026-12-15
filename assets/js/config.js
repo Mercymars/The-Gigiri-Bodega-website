@@ -1,4 +1,3 @@
-js
 /* =========================================================
    THE GIGIRI BODEGA — CONNECTION SETTINGS
    Both values are SAFE to be public (they only allow what the
