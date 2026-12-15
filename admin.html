@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="supported-color-schemes" content="light">
   <title>Staff Dashboard | The Gigiri Bodega</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="assets/images/favicon.png">
@@ -62,11 +64,27 @@
         <div id="tab-products" hidden>
           <div class="toolbar">
             <input type="search" id="product-search" placeholder="Search products" style="max-width:280px">
-            <button class="btn btn-yellow btn-sm" id="add-product">+ Add product</button>
+            <div class="btn-row">
+              <button class="btn btn-purple btn-sm" id="import-open">⬆ Import from Odoo (Excel / CSV)</button>
+              <button class="btn btn-yellow btn-sm" id="add-product">+ Add product</button>
+            </div>
+          </div>
+          <div class="import-card form-card" id="import-card" hidden>
+            <h3>Import products from Odoo</h3>
+            <ol class="muted import-steps">
+              <li>In Odoo, open <b>Website → eCommerce → Products</b> (list view), tick the box at the top to select all, then <b>Action → Export</b>.</li>
+              <li>Add these fields: <b>Name</b>, <b>Sales Price</b>, <b>Quantity On Hand</b>, <b>Website Product Category</b> (or <b>Product Category</b>), <b>Internal Reference</b>, <b>Is Published</b>. Keep the format as <b>XLSX</b> and click <b>Export</b>.</li>
+              <li>Choose that file below and click <b>Import</b>. Running it again later updates prices and stock without creating duplicates.</li>
+            </ol>
+            <input type="file" id="import-file" accept=".xlsx,.xls,.csv">
+            <label class="check"><input type="checkbox" id="import-vat"> The prices in this file <b>exclude</b> 16% VAT. Add VAT so customers see the VAT-inclusive price.</label>
+            <div id="import-preview" class="muted" style="margin:10px 0"></div>
+            <div class="btn-row"><button class="btn btn-yellow btn-sm" id="import-run" disabled>Import</button><button class="btn btn-outline btn-sm" id="import-close" type="button">Close</button></div>
+            <div class="form-status" id="import-status" aria-live="polite"></div>
           </div>
           <div class="table-wrap">
             <table class="admin-table">
-              <thead><tr><th></th><th>Product</th><th>Category</th><th>Price (KES)</th><th>Stock</th><th>On site</th><th></th></tr></thead>
+              <thead><tr><th></th><th>Product</th><th>Category</th><th>Price (KSh)</th><th>Stock</th><th>On site</th><th></th></tr></thead>
               <tbody id="product-rows"></tbody>
             </table>
           </div>
@@ -88,13 +106,9 @@
       <label for="pe-name">Product name</label><input id="pe-name" required>
       <div class="form-grid">
         <div><label for="pe-type">Type</label><input id="pe-type" placeholder="e.g. Gin, Red Wine"></div>
-        <div><label for="pe-cat">Category</label>
-          <select id="pe-cat">
-            <option value="spirits">Spirits</option><option value="wine">Wine</option><option value="beer">Beer &amp; Ciders</option>
-            <option value="mixers">Mixers</option><option value="non-alcoholic">Non-Alcoholic</option><option value="gifts">Gifts &amp; Accessories</option>
-          </select></div>
+        <div class="full"><label for="pe-cat">Category <span class="opt">(several? separate with commas)</span></label><input id="pe-cat" list="cat-list" placeholder="e.g. Spirits, Spirits / Gin"><datalist id="cat-list"></datalist></div>
         <div><label for="pe-size">Size</label><input id="pe-size" placeholder="e.g. 750 ml"></div>
-        <div><label for="pe-price">Price (KES)</label><input id="pe-price" type="number" min="0" step="1" required></div>
+        <div><label for="pe-price">Price (KSh)</label><input id="pe-price" type="number" min="0" step="0.01" required></div>
         <div><label for="pe-stock">Stock quantity</label><input id="pe-stock" type="number" min="0" step="1" required></div>
         <div><label for="pe-badge">Badge</label>
           <select id="pe-badge"><option value="">None</option><option>Bestseller</option><option>New</option><option>Gift idea</option><option>Low stock</option></select></div>

@@ -168,6 +168,26 @@ No code changes are needed for any of this. The functions read the new secrets s
 
 ---
 
+---
+
+## NEW: Load your whole Odoo product list (Staff dashboard)
+
+The shop starts with 14 sample products from your Odoo site. To bring in the full catalogue:
+
+1. In **Odoo**, go to **Website → eCommerce → Products** and switch to the **list view** (the ☰ icon).
+2. Tick the box at the top of the list to select every product. When Odoo offers **"Select all"**, click it.
+3. Click **Action (⚙) → Export**.
+4. Make sure these fields are on the right-hand side (search and add any that are missing): **Name, Sales Price, Quantity On Hand, Website Product Category, Internal Reference, Is Published**. Keep the format as **XLSX**, then click **Export**.
+5. Open the **Staff dashboard** (`admin.html`) → **Products & stock** → **⬆ Import from Odoo (Excel / CSV)**.
+6. Choose the file you exported. The dashboard shows how many products it found.
+7. **VAT:** Odoo's "Sales Price" here is *before* 16% VAT (e.g. 2,155.17 + 16% = 2,500.00). If you want customers to see VAT-inclusive prices, tick **"The prices in this file exclude 16% VAT"**.
+8. Click **Import**. You can re-import later and it updates prices and stock without creating duplicates.
+
+After importing:
+- **Featured products on the Home page:** open a product → **Edit** → tick **Show on the Home page**.
+- **Photos:** **Edit → Upload photo → Save product**. Odoo can't export photos, so each product's photo is added here once.
+- **Remove the 14 sample products** if they're now duplicated: in Supabase go to **SQL Editor**, run `delete from products where odoo_id is null;` and click **Run**.
+
 ## Step 8 — Day-to-day: handling orders
 
 Open **admin.html** and keep it open on the shop computer or tablet. Click **🔔 Sound on** once so the browser allows the alert sound.

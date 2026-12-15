@@ -47,9 +47,9 @@ create table if not exists public.products (
   id text primary key,                       -- e.g. 'hendricks-gin'
   name text not null,
   type text not null default '',             -- e.g. 'Gin', 'Red Wine'
-  category text not null check (category in ('spirits','wine','beer','mixers','non-alcoholic','gifts')),
+  category text not null default '',         -- one or more, comma separated, e.g. 'Spirits, Spirits / Gin'
   size text not null default '',
-  price integer not null check (price >= 0), -- KES, whole shillings
+  price numeric(12,2) not null check (price >= 0), -- KSh, e.g. 2155.17
   image_url text,
   badge text not null default '',
   stock_qty integer not null default 0 check (stock_qty >= 0),
@@ -57,8 +57,17 @@ create table if not exists public.products (
   featured boolean not null default false,   -- show on Home page
   active boolean not null default true,      -- untick to hide from the shop
   sort integer not null default 100,
+  sku text,                                  -- Odoo "Internal Reference" (optional)
+  odoo_id text,                              -- Odoo external ID, used when re-importing (optional)
   created_at timestamptz not null default now()
 );
+-- Upgrades for databases created with the first version of this file
+alter table public.products drop constraint if exists products_category_check;
+alter table public.products alter column price type numeric(12,2) using price::numeric;
+alter table public.products alter column category set default '';
+alter table public.products add column if not exists sku text;
+alter table public.products add column if not exists odoo_id text;
+create unique index if not exists products_odoo_id_key on public.products(odoo_id);
 
 -- ---------- 3. Orders ----------
 create sequence if not exists public.order_number_seq start 1001;
@@ -73,9 +82,9 @@ create table if not exists public.orders (
   fulfilment text not null check (fulfilment in ('delivery','collect')),
   address text,
   notes text,
-  subtotal integer not null,
-  delivery_fee integer not null default 0,
-  total integer not null,
+  subtotal numeric(12,2) not null,
+  delivery_fee numeric(12,2) not null default 0,
+  total numeric(12,2) not null,
   status text not null default 'pending_payment' check (status in
     ('pending_payment','paid','preparing','ready','out_for_delivery','completed','cancelled','payment_failed')),
   staff_note text,
@@ -91,10 +100,15 @@ create table if not exists public.order_items (
   product_id text references public.products(id) on delete set null,
   name text not null,
   size text,
-  unit_price integer not null,
+  unit_price numeric(12,2) not null,
   qty integer not null check (qty > 0),
-  line_total integer not null
+  line_total numeric(12,2) not null
 );
+alter table public.orders alter column subtotal type numeric(12,2);
+alter table public.orders alter column delivery_fee type numeric(12,2);
+alter table public.orders alter column total type numeric(12,2);
+alter table public.order_items alter column unit_price type numeric(12,2);
+alter table public.order_items alter column line_total type numeric(12,2);
 create index if not exists orders_user_idx on public.orders(user_id, created_at desc);
 create index if not exists order_items_order_idx on public.order_items(order_id);
 
@@ -180,18 +194,20 @@ do $$ begin
 exception when duplicate_object then null; when undefined_object then null;
 end $$;
 
--- ---------- 7. Starter products (edit later in the staff dashboard) ----------
-insert into public.products (id, name, type, category, size, price, image_url, badge, stock_qty, collect, featured, sort) values
- ('don-julio-reposado','Don Julio Reposado','Tequila','spirits','750 ml',9800,'assets/images/products/don-julio-reposado.jpg','Bestseller',12,true,true,1),
- ('hendricks-gin','Hendrick''s Gin','Gin','spirits','700 ml',6900,'assets/images/products/hendricks-gin.jpg','',12,true,true,2),
- ('haig-dimple-15','Haig Dimple 15 Year Old','Blended Scotch','spirits','700 ml',7400,'assets/images/products/haig-dimple-15.jpg','New',8,false,false,3),
- ('louis-jadot-chardonnay','Louis Jadot Bourgogne Chardonnay','White Wine','wine','750 ml',5400,'assets/images/products/louis-jadot-chardonnay.jpg','',10,true,false,4),
- ('johnnie-walker-black','Johnnie Walker Black Label','Blended Scotch','spirits','1 L',6500,'assets/images/products/johnnie-walker-black.jpg','',15,true,true,5),
- ('corte-alle-mura-chianti','Corte alle Mura Chianti','Red Wine','wine','750 ml',7500,'assets/images/products/corte-alle-mura-chianti.jpg','Gift idea',6,true,false,6),
- ('bordeaux-claret','Bordeaux Claret','Red Wine','wine','750 ml',2900,'assets/images/products/bordeaux-claret.jpg','',10,true,false,7),
- ('aperol','Aperol','Aperitif','spirits','1 L',3600,'assets/images/products/aperol.jpg','',10,true,true,8),
- ('amber-lager','Amber Lager','Beer','beer','500 ml',450,'assets/images/products/amber-lager.jpg','Low stock',4,true,false,9),
- ('stockholms-branneri-gin','Stockholms Bränneri Dry Gin','Gin','spirits','500 ml',4200,'assets/images/products/stockholms-branneri-gin.jpg','',6,true,false,10),
- ('cloudy-bay-sauvignon','Cloudy Bay Sauvignon Blanc','White Wine','wine','750 ml',5400,'assets/images/products/cloudy-bay-sauvignon.jpg','',8,true,true,11),
- ('gift-box','Bodega Gift Box','Gift','gifts','1 box',3500,'assets/images/products/gift-box.jpg','Gift idea',5,true,false,12)
+-- ---------- 7. Starter products (replace them by importing your Odoo product list in the Staff dashboard) ----------
+insert into public.products (id, name, category, price, image_url, stock_qty, featured, sort) values
+ ('4th-street-1-litre','4TH STREET 1 LITRE','Wine',2155.17,'assets/images/products/4th-street-1-litre.jpg',20,true,1),
+ ('hendricks-gin-750ml','Hendrick''s Gin - 750ml','Spirits, Spirits / Gin',9310.34,'assets/images/products/hendricks-gin-750ml.jpg',20,true,2),
+ ('beefeater-london-dry-gin-750ml','Beefeater London Dry Gin - 750ml','Spirits, Spirits / Gin',3879.31,'assets/images/products/beefeater-london-dry-gin-750ml.jpg',20,true,3),
+ ('4th-street-sweet-white-750ml','4th Street Sweet White Wine - 750ml','Wine',1896.55,'assets/images/products/4th-street-sweet-white-750ml.jpg',20,true,4),
+ ('4th-street-sweet-red-750ml','4th Street Sweet Red - 750ml','Wine',2155.17,'assets/images/products/4th-street-sweet-red-750ml.jpg',20,true,5),
+ ('manyatta-pineapple-mint-cider-330ml','Manyatta Pineapple & Mint Cider Can - 330ml','Beer & Ciders',344.83,'assets/images/products/manyatta-pineapple-mint-cider-330ml.jpg',48,false,6),
+ ('smirnoff-pineapple-punch-330ml','Smirnoff Pineapple Punch - 330ml','Ready-to-Drink',344.83,'assets/images/products/smirnoff-pineapple-punch-330ml.jpg',48,false,7),
+ ('smirnoff-guarana-330ml','Smirnoff Guarana - 330ml','Ready-to-Drink',344.83,'assets/images/products/smirnoff-guarana-330ml.jpg',48,false,8),
+ ('tusker-malt-can-500ml','Tusker Malt Can - 500ml','Beer & Ciders',387.93,'assets/images/products/tusker-malt-can-500ml.jpg',48,false,9),
+ ('poison-rouge-red-wine-750ml','Poison Rouge Red Wine - 750ml','Wine',9913.79,null,10,false,10),
+ ('charlies-semi-sweet-red-750ml','Charlie''s Semi-Sweet Red Wine - 750ml','Wine',3965.52,null,10,false,11),
+ ('charlies-medium-dry-wine-750ml','CHARLIE''S MEDIUM DRY WINE 750ML','Wine',2327.59,null,10,false,12),
+ ('charlies-medium-dry-white-750ml','Charlie''s Medium Dry White Wine - 750ml','Wine',4137.93,null,10,false,13),
+ ('don-julio-anejo-700ml','Don Julio Añejo Tequila - 700ml','Spirits, Spirits / Tequila',14224.14,null,5,false,14)
 on conflict (id) do nothing;

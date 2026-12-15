@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="supported-color-schemes" content="light">
   <title>The Gigiri Bodega | Good Drinks. Good People. Great Experiences.</title>
   <meta name="description" content="Premium drinks, unique hospitality spaces and bespoke event experiences in Gigiri, Nairobi. Shop online with delivery in Nairobi or Click & Collect.">
   <link rel="icon" href="assets/images/favicon.png">
@@ -15,7 +17,8 @@
 
   <main>
     <!-- HERO -->
-    <section class="hero-dark home-hero" style="background-image:url('assets/images/home/hero.jpg')">
+    <section class="hero-dark home-hero">
+      <div class="hero-photo-bg" style="background-image:url('assets/images/home/hero.jpg')"></div>
       <div class="container">
         <h1 class="stamp-stack"><span>Good drinks.</span><span>Good people.</span><span>Great<br>experiences.</span></h1>
         <p>The Gigiri Bodega brand brings together premium drinks, unique hospitality spaces and bespoke event experiences.</p>
@@ -43,29 +46,22 @@
     <!-- SHOP BY CATEGORY -->
     <section class="section">
       <div class="container cat-layout">
-        <div class="reveal">
+        <div>
           <div class="section-head">
-            <div><span class="eyebrow">Shop</span><h2><span class="hl">Shop by</span> Category</h2></div>
-            <a class="link-arrow" href="shop.html">View all categories <i data-icon="arrow"></i></a>
+            <div><span class="eyebrow dark">Shop</span><h2>Shop by Category</h2></div>
+            <a class="link-arrow gold" href="shop.html">View all categories →</a>
           </div>
-          <div class="cat-grid">
-            <a class="cat-tile" href="shop.html?cat=spirits"><div class="img"><img src="assets/images/categories/spirits.jpg" alt="Spirits"></div><h4>Spirits</h4></a>
-            <a class="cat-tile" href="shop.html?cat=wine"><div class="img"><img src="assets/images/categories/wine.jpg" alt="Wine"></div><h4>Wine</h4></a>
-            <a class="cat-tile" href="shop.html?cat=beer"><div class="img"><img src="assets/images/categories/beer.jpg" alt="Beer and ciders"></div><h4>Beer &amp; Ciders</h4></a>
-            <a class="cat-tile" href="shop.html?cat=mixers"><div class="img"><img src="assets/images/categories/mixers.jpg" alt="Mixers"></div><h4>Mixers</h4></a>
-            <a class="cat-tile" href="shop.html?cat=non-alcoholic"><div class="img"><img src="assets/images/categories/non-alcoholic.jpg" alt="Non-alcoholic drinks"></div><h4>Non-Alcoholic</h4></a>
-            <a class="cat-tile" href="shop.html?cat=gifts"><div class="img"><img src="assets/images/categories/gifts.jpg" alt="Gifts and accessories"></div><h4>Gifts &amp; Accessories</h4></a>
-          </div>
+          <div class="cat-grid" id="home-cats"></div>
         </div>
-        <aside class="promo-tall reveal">
-          <img src="assets/images/home/curated.jpg" alt="A classic martini">
+        <a class="promo-tall reveal" href="shop.html">
+          <img src="assets/images/home/curated.jpg" alt="A martini with lemon and rosemary">
           <div class="body">
             <span class="eyebrow yellow">Curated selection</span>
             <h3>Premium Drinks for Every Occasion</h3>
-            <p>From iconic classics to exciting new labels.</p>
-            <a class="btn btn-yellow btn-sm" href="shop.html">Shop Now <i data-icon="arrow"></i></a>
+            <p>From iconic classics to exciting new labels</p>
+            <span class="btn btn-yellow btn-sm">Shop Now →</span>
           </div>
-        </aside>
+        </a>
       </div>
     </section>
 
@@ -75,14 +71,14 @@
         <div class="section-head">
           <div><span class="eyebrow">From our shelves</span><h2><span class="hl">Featured</span> Products</h2></div>
           <div class="chips" id="featured-chips">
-            <button class="chip active" data-filter="all">All</button>
-            <button class="chip" data-filter="spirits">Spirits</button>
-            <button class="chip" data-filter="wine">Wine</button>
-            <button class="chip" data-filter="aperitif">Aperitif</button>
-            <a class="link-arrow" href="shop.html" style="margin-left:8px">View all products <i data-icon="arrow"></i></a>
+            <button class="chip active" data-filter="all">ALL</button>
+            <button class="chip" data-filter="Spirits">Spirits</button>
+            <button class="chip" data-filter="Wine">Wine</button>
+            <button class="chip" data-filter="Aperitif">Aperitif</button>
+            <a class="link-arrow" href="shop.html" style="margin-left:8px">View all products →</a>
           </div>
         </div>
-        <div class="product-grid" id="featured-grid"></div>
+        <div class="product-grid featured" id="featured-grid"></div>
       </div>
     </section>
 
@@ -90,15 +86,15 @@
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <div><span class="eyebrow">Hospitality</span><h2><span class="hl">Our Hospitality</span> Spaces</h2>
-            <p style="max-width:520px">Four distinct spaces at Gigiri, each with its own character. Come for a drink, stay for the company.</p></div>
-          <a class="link-arrow" href="hospitality.html">See all spaces <i data-icon="arrow"></i></a>
+          <div><span class="eyebrow">Hospitality</span><h2><span class="hl">Our Hospitality Spaces</span></h2>
+            <p class="lead-sm">Four distinct spaces at Gigiri, each with its own character. Come for a drink, stay for the company.</p></div>
+          <a class="link-arrow dark" href="hospitality.html">See All Our Spaces <i data-icon="arrow"></i></a>
         </div>
         <div class="space-cards">
-          <a class="space-card reveal" href="hospitality.html#bodega-tavern"><img src="assets/images/hospitality/tavern.jpg" alt="Bodega Tavern"><span class="num">01</span><div class="info"><h3>Bodega Tavern</h3><p>Great drinks and good company.</p></div><span class="round-arrow"><i data-icon="arrow"></i></span></a>
-          <a class="space-card reveal" href="hospitality.html#speakeasy"><img src="assets/images/hospitality/speakeasy.jpg" alt="Speakeasy"><span class="num">02</span><div class="info"><h3>Speakeasy</h3><p>A private, members-style experience.</p></div><span class="round-arrow"><i data-icon="arrow"></i></span></a>
-          <a class="space-card reveal" href="hospitality.html#gardens"><img src="assets/images/hospitality/gardens.jpg" alt="Gardens"><span class="num">03</span><div class="info"><h3>Gardens</h3><p>Relax, connect and enjoy.</p></div><span class="round-arrow"><i data-icon="arrow"></i></span></a>
-          <a class="space-card reveal" href="hospitality.html#la-costra-nostra"><img src="assets/images/hospitality/la-costra-nostra.jpg" alt="La Costra Nostra"><span class="num">04</span><div class="info"><h3>La Costra Nostra</h3><p>Italian-inspired cocktails.</p></div><span class="round-arrow"><i data-icon="arrow"></i></span></a>
+          <a class="space-card reveal" href="hospitality.html#bodega-tavern"><img src="assets/images/hospitality/tavern.jpg" alt="Bodega Tavern"><span class="num">01</span><div class="info"><h3>Bodega Tavern</h3><p>Great drinks and good company.</p></div><span class="round-arrow">→</span></a>
+          <a class="space-card reveal" href="hospitality.html#speakeasy"><img src="assets/images/hospitality/speakeasy-interior.jpg" alt="Speakeasy"><span class="num">02</span><div class="info"><h3>Speakeasy</h3><p>A private, members-style experience.</p></div><span class="round-arrow">→</span></a>
+          <a class="space-card reveal" href="hospitality.html#gardens"><img src="assets/images/hospitality/gardens-wide.jpg" alt="Gardens"><span class="num">03</span><div class="info"><h3>Gardens</h3><p>Relax, connect and enjoy.</p></div><span class="round-arrow">→</span></a>
+          <a class="space-card reveal" href="hospitality.html#la-costra-nostra"><img src="assets/images/hospitality/la-costra-nostra-bar.jpg" alt="La Costra Nostra"><span class="num">04</span><div class="info"><h3>La Costra Nostra</h3><p>Italian-inspired cocktails.</p></div><span class="round-arrow">→</span></a>
         </div>
       </div>
     </section>
@@ -108,21 +104,21 @@
       <div class="container events-home">
         <div class="reveal">
           <span class="eyebrow">Events</span>
-          <h2><span class="hl">Event</span> Organisation</h2>
-          <p class="muted">We plan and run events from start to finish, from intimate gatherings to large-scale celebrations, in our spaces or at yours.</p>
+          <h2><span class="hl">Event Organisation</span></h2>
+          <p class="lead-sm">We plan and run events from start to finish, from intimate gatherings to large-scale celebrations, in our spaces or at yours.</p>
           <div class="service-grid">
             <div class="service"><i data-icon="users"></i><div><h4>Private Events</h4><p>Birthdays, anniversaries and celebrations with the people who matter.</p></div></div>
             <div class="service"><i data-icon="briefcase"></i><div><h4>Corporate Events</h4><p>Launches, client evenings and team gatherings, handled end to end.</p></div></div>
             <div class="service"><i data-icon="star"></i><div><h4>Bespoke Experiences</h4><p>Tastings and occasions designed around your brief.</p></div></div>
             <div class="service"><i data-icon="van"></i><div><h4>Mobile Bodega</h4><p>The Bodega bar experience, brought to your venue.</p></div></div>
           </div>
-          <div class="btn-row" style="align-items:center">
+          <div class="btn-row" style="align-items:center;gap:40px">
             <a class="btn btn-yellow" href="events.html#plan">Plan Your Event <i data-icon="arrow"></i></a>
-            <small class="muted">Tell us the occasion. We will take it from there.</small>
+            <small class="muted" style="font-weight:600">Tell us the occasion. We will take it from there.</small>
           </div>
         </div>
         <div class="photo-overlay reveal">
-          <img src="assets/images/events/home-events.jpg" alt="An outdoor event set up in the Gardens">
+          <img src="assets/images/events/home-events.jpg" alt="An outdoor event set up under a floral arch">
           <div class="overlay-card">Unique spaces. <em>Unforgettable events.</em></div>
         </div>
       </div>

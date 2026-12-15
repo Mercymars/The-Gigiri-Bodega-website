@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="supported-color-schemes" content="light">
   <title>Shop | The Gigiri Bodega</title>
   <meta name="description" content="Premium spirits, wine, beer and gifts, delivered across Nairobi or ready to collect at Gigiri.">
   <link rel="icon" href="assets/images/favicon.png">
@@ -16,11 +18,11 @@
   <main>
     <section class="shop-intro">
       <div class="container">
-        <nav class="breadcrumb"><a href="index.html">Home</a><span>/</span>Shop</nav>
+        <nav class="breadcrumb small-caps"><a href="index.html">Home</a>/Shop</nav>
+        <span class="eyebrow">The Bodega Shop</span>
         <div class="top">
           <div>
-            <span class="eyebrow">The Bodega Shop</span>
-            <h1><span class="hl">Shop</span></h1>
+            <h1 class="h-shop"><span class="hl">Shop</span></h1>
             <p>Premium spirits, wine, beer and gifts, delivered across Nairobi or ready to collect at Gigiri.</p>
           </div>
           <div class="trust">
@@ -33,58 +35,57 @@
       </div>
     </section>
 
-    <section class="section" id="shop-results">
+    <section class="shop-main" id="shop-results">
       <div class="container shop-layout">
         <aside class="filters" aria-label="Filters">
-          <div class="filters-head"><h3>Filters</h3><button id="clear-filters" type="button">Clear all</button></div>
+          <div class="filter-block">
+            <button class="price-head" id="price-toggle" type="button"><span>Price Range</span><span class="chev">⌃</span></button>
+            <div class="price-body">
+              <div class="price-labels"><span id="price-min-label"></span><span id="price-max-label"></span></div>
+              <div class="range">
+                <div class="range-track"></div>
+                <input type="range" id="price-min" min="0" value="0" aria-label="Minimum price">
+                <input type="range" id="price-max" min="0" aria-label="Maximum price">
+              </div>
+            </div>
+          </div>
+          <div class="filters-head"><h3>Filters</h3><a href="#" id="clear-filters">Clear all</a></div>
+          <form class="side-search" id="shop-search-form" role="search">
+            <input type="search" id="shop-search" placeholder="Search drinks, brands…" aria-label="Search products">
+            <button type="submit" aria-label="Search"><i data-icon="search"></i></button>
+          </form>
           <div class="filter-group"><h6>Category</h6><div id="cat-filters"></div></div>
-          <div class="filter-group"><h6>Price</h6>
-            <label><input type="radio" name="price" value="all" checked> All prices</label>
-            <label><input type="radio" name="price" value="under5"> Under KES 5,000</label>
-            <label><input type="radio" name="price" value="5to8"> KES 5,000 – 8,000</label>
-            <label><input type="radio" name="price" value="over8"> Over KES 8,000</label>
-          </div>
-          <div class="filter-group"><h6>Availability</h6>
-            <label><input type="checkbox" id="f-stock"> In stock only</label>
-            <label><input type="checkbox" id="f-collect"> Click &amp; Collect today</label>
-          </div>
-          <div class="help-card">
-            <span class="eyebrow yellow">Need a hand?</span>
-            <h4>Our team can help you pick the right bottle.</h4>
-            <a href="product-knowledge.html">Read Product Knowledge →</a>
-          </div>
         </aside>
 
-        <div>
+        <div class="shop-results">
           <div class="shop-toolbar">
-            <div style="display:flex;gap:12px;align-items:center">
-              <button class="btn btn-outline btn-sm filters-toggle" id="filters-toggle" type="button"><i data-icon="filter"></i> Filters</button>
-              <span class="muted" id="result-count"></span>
-            </div>
-            <div class="right"><label for="sort" style="margin:0;font-weight:500">Sort by</label>
+            <button class="btn btn-outline btn-sm filters-toggle" id="filters-toggle" type="button"><i data-icon="filter"></i> Filters</button>
+            <label class="sort-by" for="sort">Sort By:
               <select id="sort">
                 <option value="featured">Featured</option>
-                <option value="low">Price: low to high</option>
-                <option value="high">Price: high to low</option>
-                <option value="name">Name A–Z</option>
+                <option value="newest">Newest arrivals</option>
+                <option value="name">Name (A-Z)</option>
+                <option value="low">Price: Low to High</option>
+                <option value="high">Price: High to Low</option>
               </select>
-            </div>
+            </label>
+            <span class="muted result-count" id="result-count"></span>
           </div>
           <div class="product-grid" id="shop-grid"></div>
-          <p class="showing" id="showing"></p>
+          <nav class="pager" id="pager" aria-label="Pages"></nav>
         </div>
       </div>
     </section>
 
-    <section class="section-sm" style="padding-top:0">
+    <section class="section-sm">
       <div class="container">
-        <div class="banner reveal">
+        <div class="banner fade reveal">
           <div class="body">
             <span class="eyebrow yellow">Hosting something?</span>
-            <h2>Let us stock the bar for your next event</h2>
+            <h2>Let us stock the bar for your next event.</h2>
             <p>From intimate dinners to corporate launches, our events team plans the drinks, the space and the service.</p>
             <div class="btn-row">
-              <a class="btn btn-yellow" href="events.html#plan">Plan your event <i data-icon="arrow"></i></a>
+              <a class="btn btn-yellow" href="events.html#plan">Plan your event →</a>
               <a class="btn btn-outline-light" href="product-knowledge.html">Product Knowledge</a>
             </div>
           </div>

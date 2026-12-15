@@ -31,7 +31,7 @@ const xml = (s: unknown) => String(s ?? "").replace(/[<>&'"]/g, (c) =>
   ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]!));
 const tag = (body: string, name: string) => (body.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`)) || [])[1]?.trim() ?? "";
 const html = (s: unknown) => String(s ?? "").replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]!));
-const kes = (n: number) => "KES " + Number(n).toLocaleString("en-KE");
+const kes = (n: number) => Number(n).toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " KSh";
 
 async function emailTeam(db: ReturnType<typeof createClient>, orderId: string) {
   const key = env("RESEND_API_KEY"), to = env("TEAM_EMAIL");
@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
     if (result === "000") {
       const paidAmount = Number(tag(text, "TransactionAmount") || "0");
       const currency = tag(text, "TransactionCurrency") || "KES";
-      if (currency.toUpperCase() !== "KES" || paidAmount + 0.5 < order.total) {
+      if (currency.toUpperCase() !== "KES" || paidAmount + 0.5 < Number(order.total)) {
         console.error("Amount mismatch", order.order_number, paidAmount, currency, order.total);
         return reply("needs_review");
       }

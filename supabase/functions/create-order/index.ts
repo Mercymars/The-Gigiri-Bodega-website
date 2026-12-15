@@ -10,7 +10,7 @@
 // Optional:
 //   DPO_API_URL         default https://secure.3gdirectpay.com/API/v6/
 //   DPO_PAY_URL         default https://secure.3gdirectpay.com/payv2.php
-//   DELIVERY_FEE        default 300 (KES)
+//   DELIVERY_FEE        default 300 (KSh)
 //   FREE_DELIVERY_OVER  default 5000 (KES)
 // =========================================================
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -34,6 +34,7 @@ const env = (k: string, d = "") => Deno.env.get(k) ?? d;
 const xml = (s: unknown) => String(s ?? "").replace(/[<>&'"]/g, (c) =>
   ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]!));
 const tag = (body: string, name: string) => (body.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`)) || [])[1]?.trim() ?? "";
+const r2 = (n: number) => Math.round(n * 100) / 100;
 const clean = (s: unknown, max = 300) => String(s ?? "").trim().slice(0, max);
 
 Deno.serve(async (req) => {
@@ -74,12 +75,13 @@ Deno.serve(async (req) => {
       if (!p || !p.active) return json({ error: "One of the products in your cart is no longer available." }, 409);
       if (p.stock_qty < i.qty)
         return json({ error: p.stock_qty > 0 ? `Only ${p.stock_qty} × ${p.name} left in stock.` : `${p.name} is out of stock.` }, 409);
-      lines.push({ product_id: p.id, name: p.name, size: p.size, unit_price: p.price, qty: i.qty, line_total: p.price * i.qty });
+      const unit = Number(p.price);
+      lines.push({ product_id: p.id, name: p.name, size: p.size, unit_price: unit, qty: i.qty, line_total: r2(unit * i.qty) });
     }
-    const subtotal = lines.reduce((s, l) => s + l.line_total, 0);
+    const subtotal = r2(lines.reduce((s, l) => s + l.line_total, 0));
     const deliveryFee = fulfilment === "delivery" && subtotal < Number(env("FREE_DELIVERY_OVER", "5000"))
       ? Number(env("DELIVERY_FEE", "300")) : 0;
-    const total = subtotal + deliveryFee;
+    const total = r2(subtotal + deliveryFee);
 
     // 4. Save the order
     const { data: order, error: oErr } = await db.from("orders").insert({
