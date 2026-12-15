@@ -518,9 +518,10 @@
     }
 
     let topic = "all", shown = 6;
-    $("#library-chips").innerHTML = `<button class="chip active" data-t="all">All</button>` +
+    const chips = $("#library-chips");
+    if (chips) chips.innerHTML = `<button class="chip active" data-t="all">All</button>` +
       TOPICS.map((t) => `<button class="chip" data-t="${t.id}">${t.name.replace(" Beverages", "")}</button>`).join("");
-    $("#article-total").textContent = `${ARTICLES.length} articles`;
+    if ($("#article-total")) $("#article-total").textContent = `${ARTICLES.length} articles`;
 
     function draw() {
       const list = ARTICLES.filter((a) => topic === "all" || a.topic === topic);
