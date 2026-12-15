@@ -59,7 +59,8 @@
   const page = document.body.dataset.page || "";
 
   /* ---------- Online shop connection (Supabase) ---------- */
-  const CFG = (typeof BODEGA_CONFIG !== "undefined") ? BODEGA_CONFIG : {};
+  let CFG = {};
+  try { CFG = BODEGA_CONFIG || {}; } catch (e) { console.error("config.js has a mistake — the shop runs in display mode until it is fixed.", e); }
   const sb = (CFG.supabaseUrl && CFG.supabaseKey && window.supabase)
     ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey) : null;
   if (CFG.freeDeliveryOver) SITE.freeDeliveryOver = CFG.freeDeliveryOver;
