@@ -49,7 +49,7 @@
   /* ---------- Helpers ---------- */
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
-  const money = (n) => `${SITE.currency} ${Number(n).toLocaleString("en-KE")}`;
+  const money = (n) => `${Number(n || 0).toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${SITE.currency}`;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const isSet = (v) => v && !/^\[.*\]$/.test(v.trim());
   const store = {
@@ -63,20 +63,30 @@
   const sb = (CFG.supabaseUrl && CFG.supabaseKey && window.supabase)
     ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey) : null;
   if (CFG.freeDeliveryOver) SITE.freeDeliveryOver = CFG.freeDeliveryOver;
-  let products = PRODUCTS.map((p) => ({ ...p, stock_qty: p.stock === "out" ? 0 : 99 }));
+  const PLACEHOLDER = "assets/images/products/placeholder.jpg";
+  const catsOf = (p) => String(p.category || "").split(",").map((c) => c.trim()).filter(Boolean);
+  // A product is in a category if it has that category or a sub-category of it ("Spirits" includes "Spirits / Gin")
+  const inCat = (p, cat) => catsOf(p).some((c) => c === cat || c.startsWith(cat + " /"));
+  let products = PRODUCTS.map((p) => ({ ...p, image: p.image || PLACEHOLDER, stock_qty: p.stock === "out" ? 0 : 99 }));
 
   // Turns a database row into the shape the site uses
   const fromRow = (r) => ({
-    id: r.id, name: r.name, type: r.type, category: r.category, size: r.size, price: r.price,
-    image: r.image_url || "assets/images/products/placeholder.jpg", badge: r.badge || "",
+    id: r.id, name: r.name, type: r.type || "", category: r.category || "", size: r.size || "", price: Number(r.price),
+    image: r.image_url || PLACEHOLDER, badge: r.badge || "",
     stock_qty: r.stock_qty, stock: r.stock_qty <= 0 ? "out" : r.stock_qty <= 5 ? "low" : "in",
-    collect: r.collect, featured: r.featured
+    collect: r.collect, featured: r.featured, sort: r.sort
   });
   async function loadProducts() {
     if (!sb) return;
-    const { data, error } = await sb.from("products").select("*").eq("active", true).order("sort").order("name");
-    if (error) { console.error("Could not load products", error); return; }
-    products = data.map(fromRow);
+    const all = []; const size = 1000;
+    for (let from = 0; from < 20000; from += size) {   // loads the catalogue 1,000 at a time
+      const { data, error } = await sb.from("products").select("*").eq("active", true)
+        .order("sort").order("name").range(from, from + size - 1);
+      if (error) { console.error("Could not load products", error); return; }
+      all.push(...data);
+      if (data.length < size) break;
+    }
+    products = all.map(fromRow);
   }
   const waLink = (text) => SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}` : "";
 
@@ -107,7 +117,7 @@
     if (!slot) return;
     slot.outerHTML = `
     <div class="topbar"><div class="container">
-      <span><i data-icon="truck"></i> Free delivery in Nairobi on orders over ${money(SITE.freeDeliveryOver)}</span>
+      <span><i data-icon="truck"></i> Free delivery in Nairobi on orders over KES ${Number(SITE.freeDeliveryOver).toLocaleString("en-KE")}</span>
       <span class="hide-xs">Click &amp; Collect at Gigiri <span class="sep">|</span> 18+ only · Drink responsibly</span>
     </div></div>
     <header class="site-header">
@@ -170,7 +180,7 @@
           <div class="socials">${social.map(([n, u]) => `<a href="${u || "#"}" ${u ? 'target="_blank" rel="noopener"' : ""}>${n}</a>`).join("")}</div>
         </div>
         <div><h5>Shop</h5><ul>
-          ${CATEGORIES.map((c) => `<li><a href="shop.html?cat=${c.id}">${c.name}</a></li>`).join("")}
+          ${CATEGORIES.map((c) => `<li><a href="shop.html?cat=${encodeURIComponent(c.id)}">${c.name}</a></li>`).join("")}
         </ul></div>
         <div><h5>Hospitality</h5><ul>
           <li><a href="hospitality.html#bodega-tavern">Bodega Tavern</a></li>
@@ -339,41 +349,35 @@
   }
 
   /* ---------- Product card ---------- */
-  let favs = store.get("bodega_favs", []);
   function productCard(p) {
-    const badgeCls = p.badge === "New" || p.badge === "Low stock" ? "badge dark" : p.badge === "Gift idea" ? "badge light" : "badge";
-    const note = p.stock === "low" ? "Only a few left" : p.collect ? "Collect today" : "Delivery only";
+    const out = p.stock === "out";
     return `<article class="product-card">
-      ${p.badge ? `<span class="${badgeCls}">${esc(p.badge)}</span>` : ""}
-      <button class="fav ${favs.includes(p.id) ? "on" : ""}" data-fav="${p.id}" aria-label="Save ${esc(p.name)}">${icon("heart")}</button>
-      <div class="img"><img src="${p.image}" alt="${esc(p.name)}" loading="lazy"></div>
+      ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
+      <div class="img"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${PLACEHOLDER}'"></div>
       <div class="body">
-        <span class="type">${esc(p.type)}</span>
         <h4>${esc(p.name)}</h4>
-        <div class="meta">${esc(p.size)} · ${note}</div>
         <div class="price">${money(p.price)}</div>
-        <button class="btn btn-purple btn-sm btn-block" data-add="${p.id}" ${p.stock === "out" ? "disabled" : ""}>${p.stock === "out" ? "Out of stock" : "Add to cart"}</button>
+        <button class="btn btn-purple btn-sm btn-block add-btn" data-add="${esc(p.id)}" ${out ? "disabled" : ""}>${icon("cart")} ${out ? "Out of stock" : "Add to Cart"}</button>
       </div>
     </article>`;
   }
-  // One listener handles every "Add to cart" and heart button on the page
   document.addEventListener("click", (e) => {
     const add = e.target.closest("[data-add]");
-    if (add) { addToCart(add.dataset.add); return; }
-    const fav = e.target.closest("[data-fav]");
-    if (fav) {
-      const id = fav.dataset.fav;
-      favs = favs.includes(id) ? favs.filter((f) => f !== id) : favs.concat(id);
-      store.set("bodega_favs", favs); fav.classList.toggle("on");
-    }
+    if (add) addToCart(add.dataset.add);
   });
 
-  /* ---------- Home: featured products ---------- */
+  /* ---------- Home: categories + featured products ---------- */
   function initHome() {
+    const cats = $("#home-cats");
+    if (cats) cats.innerHTML = HOME_CATEGORIES.map((c) => `
+      <a class="cat-tile" href="shop.html?cat=${encodeURIComponent(c.filter)}">
+        <div class="img"><img src="${c.image}" alt="${esc(c.name)}" loading="lazy"></div><h4>${esc(c.name)}</h4></a>`).join("");
     const grid = $("#featured-grid"); if (!grid) return;
     const draw = (f) => {
-      const list = products.filter((p) => p.featured && (f === "all" || p.category === f || p.type.toLowerCase() === f));
+      const pool = products.filter((p) => p.featured);
+      const list = (f === "all" ? pool : pool.filter((p) => inCat(p, f) || (p.type || "").toLowerCase() === f.toLowerCase() || p.name.toLowerCase().includes(f.toLowerCase()))).slice(0, 10);
       grid.innerHTML = list.map(productCard).join("") || `<p class="no-results">No featured products in this group yet.</p>`;
+      paintIcons(grid);
     };
     $$("#featured-chips .chip").forEach((c) => c.addEventListener("click", () => {
       $$("#featured-chips .chip").forEach((x) => x.classList.remove("active")); c.classList.add("active"); draw(c.dataset.filter);
@@ -385,65 +389,99 @@
   function initShop() {
     const grid = $("#shop-grid"); if (!grid) return;
     const params = new URLSearchParams(location.search);
-    const state = { cats: params.get("cat") ? [params.get("cat")] : [], price: "all", inStock: false, collect: false, sort: "featured", q: (params.get("q") || "").toLowerCase() };
-    const count = (id) => products.filter((p) => p.category === id).length;
+    const per = SITE.productsPerPage || 20;
+    const maxPrice = Math.max(500, Math.ceil(Math.max(0, ...products.map((p) => p.price)) / 500) * 500);
+    const state = { cats: params.get("cat") ? [params.get("cat")] : [], min: 0, max: maxPrice, sort: "featured",
+      q: (params.get("q") || "").toLowerCase(), page: 1 };
 
-    $("#shop-cats").innerHTML = CATEGORIES.map((c) => `
-      <a class="cat-tile" href="shop.html?cat=${c.id}" data-cat="${c.id}">
-        <div class="img" style="background:${c.color}"><img src="${c.image}" alt="" loading="lazy"></div>
-        <h4>${c.name}</h4><small>${count(c.id) ? count(c.id) + " product" + (count(c.id) > 1 ? "s" : "") : "Coming soon"}</small>
-      </a>`).join("");
-    $("#cat-filters").innerHTML = CATEGORIES.map((c) => `
-      <label><input type="checkbox" value="${c.id}"> ${c.name} <span class="count">${count(c.id)}</span></label>`).join("");
+    // Category tiles + sidebar list
+    $("#shop-cats").innerHTML = SHOP_TILES.map((c) => `
+      <a class="cat-tile" href="shop.html?cat=${encodeURIComponent(c.filter)}" data-cat="${esc(c.filter)}">
+        <div class="img"><img src="${c.image}" alt="" loading="lazy"></div><h4>${esc(c.name)}</h4></a>`).join("");
+    const found = [...new Set(products.flatMap(catsOf))];
+    const list = SHOP_CATEGORIES.concat(found.filter((c) => !SHOP_CATEGORIES.includes(c)).sort());
+    $("#cat-filters").innerHTML = list.map((c) => `<label><input type="checkbox" value="${esc(c)}"> ${esc(c)}</label>`).join("");
+
+    // Price slider
+    const lo = $("#price-min"), hi = $("#price-max");
+    [lo, hi].forEach((r) => { r.max = maxPrice; r.step = maxPrice > 5000 ? 100 : 10; });
+    lo.value = 0; hi.value = maxPrice;
+    const paintPrice = () => {
+      $("#price-min-label").textContent = money(state.min); $("#price-max-label").textContent = money(state.max);
+      const a = (state.min / maxPrice) * 100, b = (state.max / maxPrice) * 100;
+      $(".range-track").style.background = `linear-gradient(90deg, var(--line) ${a}%, var(--yellow) ${a}%, var(--yellow) ${b}%, var(--line) ${b}%)`;
+    };
+    const onRange = () => {
+      let a = Number(lo.value), b = Number(hi.value);
+      if (a > b) [a, b] = [b, a];
+      state.min = a; state.max = b; state.page = 1; paintPrice(); draw();
+    };
+    lo.addEventListener("input", onRange); hi.addEventListener("input", onRange);
+    $("#price-toggle").addEventListener("click", (e) => { $(".price-body").hidden = !$(".price-body").hidden; e.currentTarget.classList.toggle("closed"); });
+
+    // Search
+    const sInput = $("#shop-search"); sInput.value = params.get("q") || "";
+    $("#shop-search-form").addEventListener("submit", (e) => { e.preventDefault(); state.q = sInput.value.trim().toLowerCase(); state.page = 1; draw(); });
+    sInput.addEventListener("input", () => { state.q = sInput.value.trim().toLowerCase(); state.page = 1; draw(); });
 
     $$("#shop-cats .cat-tile").forEach((t) => t.addEventListener("click", (e) => {
       e.preventDefault(); const id = t.dataset.cat;
-      state.cats = state.cats.length === 1 && state.cats[0] === id ? [] : [id];
-      sync(); draw();
-      $("#shop-results").scrollIntoView({ behavior: "smooth" });
+      state.cats = state.cats.length === 1 && state.cats[0] === id ? [] : [id]; state.page = 1;
+      sync(); draw(); $("#shop-results").scrollIntoView({ behavior: "smooth" });
     }));
-    $$("#cat-filters input").forEach((i) => i.addEventListener("change", () => { state.cats = $$("#cat-filters input:checked").map((x) => x.value); sync(); draw(); }));
-    $$('input[name="price"]').forEach((i) => i.addEventListener("change", () => { state.price = i.value; draw(); }));
-    $("#f-stock").addEventListener("change", (e) => { state.inStock = e.target.checked; draw(); });
-    $("#f-collect").addEventListener("change", (e) => { state.collect = e.target.checked; draw(); });
-    $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; draw(); });
-    $("#clear-filters").addEventListener("click", () => {
-      Object.assign(state, { cats: [], price: "all", inStock: false, collect: false, q: "" });
-      $$(".filters input[type=checkbox]").forEach((i) => (i.checked = false));
-      $('input[name="price"][value="all"]').checked = true; sync(); draw();
+    $("#cat-filters").addEventListener("change", () => { state.cats = $$("#cat-filters input:checked").map((x) => x.value); state.page = 1; sync(); draw(); });
+    $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; state.page = 1; draw(); });
+    $("#clear-filters").addEventListener("click", (e) => {
+      e.preventDefault();
+      Object.assign(state, { cats: [], min: 0, max: maxPrice, q: "", page: 1 });
+      lo.value = 0; hi.value = maxPrice; sInput.value = ""; paintPrice(); sync(); draw();
     });
     $("#filters-toggle").addEventListener("click", () => $(".filters").classList.toggle("open"));
+    $("#pager").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-page]"); if (!b || b.disabled) return;
+      state.page = Number(b.dataset.page); draw(); $("#shop-results").scrollIntoView({ behavior: "smooth" });
+    });
 
     function sync() {
       $$("#cat-filters input").forEach((i) => (i.checked = state.cats.includes(i.value)));
       $$("#shop-cats .cat-tile").forEach((t) => t.classList.toggle("active", state.cats.includes(t.dataset.cat)));
     }
+    function pager(pages) {
+      if (pages <= 1) return "";
+      const p = state.page, nums = [];
+      for (let i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - p) <= 1 || (p <= 3 && i <= 4)) nums.push(i);
+      let html = `<button class="pg-arrow" data-page="${p - 1}" ${p === 1 ? "disabled" : ""} aria-label="Previous page">‹</button>`, last = 0;
+      nums.forEach((n) => { if (n - last > 1) html += `<span class="pg-gap">…</span>`; html += `<button class="pg ${n === p ? "on" : ""}" data-page="${n}">${n}</button>`; last = n; });
+      return html + `<button class="pg-arrow" data-page="${p + 1}" ${p === pages ? "disabled" : ""} aria-label="Next page">›</button>`;
+    }
     function draw() {
       let list = products.filter((p) => {
-        if (state.cats.length && !state.cats.includes(p.category)) return false;
-        if (state.price === "under5" && p.price >= 5000) return false;
-        if (state.price === "5to8" && (p.price < 5000 || p.price > 8000)) return false;
-        if (state.price === "over8" && p.price <= 8000) return false;
-        if (state.inStock && p.stock === "out") return false;
-        if (state.collect && !p.collect) return false;
-        if (state.q && !(p.name + " " + p.type + " " + p.category).toLowerCase().includes(state.q)) return false;
+        if (state.cats.length && !state.cats.some((c) => inCat(p, c))) return false;
+        if (p.price < state.min || p.price > state.max) return false;
+        if (state.q && !(p.name + " " + p.category + " " + (p.type || "")).toLowerCase().includes(state.q)) return false;
         return true;
       });
       if (state.sort === "low") list.sort((a, b) => a.price - b.price);
       if (state.sort === "high") list.sort((a, b) => b.price - a.price);
       if (state.sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+      if (state.sort === "newest") list.reverse();
+      const pages = Math.max(1, Math.ceil(list.length / per));
+      if (state.page > pages) state.page = pages;
+      const pageItems = list.slice((state.page - 1) * per, state.page * per);
       const request = `<div class="request-card">
           <span class="eyebrow">On request</span>
-          <h3><span class="hl">Looking</span> for a specific bottle?</h3>
+          <h3><span class="hl">Looking for a specific bottle?</span></h3>
           <p>Tell us what you are after and our team will help you find it, from rare whiskies to the perfect wine for your table.</p>
           <a class="btn btn-purple" href="contact.html?type=Shop%20%26%20Orders#message" style="align-self:flex-start">Ask the team</a>
         </div>`;
-      grid.innerHTML = list.length ? list.map(productCard).join("") + request
-        : `<div class="no-results"><p>No products match these filters${state.q ? ` for “${esc(state.q)}”` : ""}.</p></div>` + request;
+      grid.innerHTML = (pageItems.length ? pageItems.map(productCard).join("")
+        : `<div class="no-results"><p>No products match these filters${state.q ? ` for “${esc(state.q)}”` : ""}.</p></div>`)
+        + (state.page === pages ? request : "");
+      paintIcons(grid);
       $("#result-count").textContent = `${list.length} product${list.length === 1 ? "" : "s"}`;
-      $("#showing").textContent = `Showing ${list.length} of ${products.length} products`;
+      $("#pager").innerHTML = pager(pages);
     }
-    sync(); draw();
+    paintPrice(); sync(); draw();
   }
 
   /* ---------- Product Knowledge page ---------- */

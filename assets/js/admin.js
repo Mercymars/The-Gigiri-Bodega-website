@@ -176,24 +176,33 @@
 
   /* ---------- Products ---------- */
   async function loadProducts() {
-    const { data, error } = await sb.from("products").select("*").order("sort").order("name");
-    if (error) { $("#product-rows").innerHTML = `<tr><td colspan="7">Could not load products.</td></tr>`; return; }
-    prods = data; drawProducts();
+    const all = [];
+    for (let from = 0; from < 20000; from += 1000) {
+      const { data, error } = await sb.from("products").select("*").order("sort").order("name").range(from, from + 999);
+      if (error) { $("#product-rows").innerHTML = `<tr><td colspan="7">Could not load products.</td></tr>`; return; }
+      all.push(...data); if (data.length < 1000) break;
+    }
+    prods = all;
+    const cats = [...new Set(prods.flatMap((p) => String(p.category || "").split(",").map((c) => c.trim()).filter(Boolean)))].sort();
+    $("#cat-list").innerHTML = cats.map((c) => `<option value="${esc(c)}">`).join("");
+    drawProducts();
   }
   $("#product-search").addEventListener("input", drawProducts);
   function drawProducts() {
     const q = $("#product-search").value.trim().toLowerCase();
-    $("#product-rows").innerHTML = prods.filter((p) => !q || (p.name + p.type + p.category).toLowerCase().includes(q)).map((p) => `
+    const match = prods.filter((p) => !q || (p.name + " " + (p.type || "") + " " + p.category + " " + (p.sku || "")).toLowerCase().includes(q));
+    $("#product-search").placeholder = `Search ${prods.length} products`;
+    $("#product-rows").innerHTML = match.slice(0, 200).map((p) => `
       <tr class="${p.active ? "" : "muted-row"}">
         <td><img src="${esc(p.image_url || "")}" alt=""></td>
-        <td><b>${esc(p.name)}</b><br><small class="muted">${esc(p.type)} · ${esc(p.size)}</small></td>
+        <td><b>${esc(p.name)}</b>${p.sku ? `<br><small class="muted">${esc(p.sku)}</small>` : ""}</td>
         <td>${esc(p.category)}</td>
-        <td><input class="mini" type="number" min="0" value="${p.price}" data-price="${esc(p.id)}"></td>
+        <td><input class="mini" type="number" min="0" step="0.01" value="${Number(p.price).toFixed(2)}" data-price="${esc(p.id)}"></td>
         <td><input class="mini ${p.stock_qty <= 5 ? "low" : ""}" type="number" min="0" value="${p.stock_qty}" data-stock="${esc(p.id)}"></td>
         <td>${p.active ? "✅" : "Hidden"}${p.featured ? " ⭐" : ""}</td>
         <td><button class="btn btn-outline btn-sm" data-edit="${esc(p.id)}">Edit</button></td>
-      </tr>`).join("");
-    $$("[data-price]").forEach((i) => i.addEventListener("change", () => quickSave(i.dataset.price, { price: Math.max(0, parseInt(i.value, 10) || 0) })));
+      </tr>`).join("") + (match.length > 200 ? `<tr><td colspan="7" class="muted">Showing the first 200 of ${match.length}. Use the search box to find others.</td></tr>` : "");
+    $$("[data-price]").forEach((i) => i.addEventListener("change", () => quickSave(i.dataset.price, { price: Math.max(0, Math.round((parseFloat(i.value) || 0) * 100) / 100) })));
     $$("[data-stock]").forEach((i) => i.addEventListener("change", () => quickSave(i.dataset.stock, { stock_qty: Math.max(0, parseInt(i.value, 10) || 0) })));
     $$("[data-edit]").forEach((b) => b.addEventListener("click", () => openEditor(prods.find((p) => p.id === b.dataset.edit))));
   }
@@ -216,7 +225,7 @@
     $("#pe-title").textContent = p ? "Edit product" : "Add product";
     $("#pe-name").value = p ? p.name : "";
     $("#pe-type").value = p ? p.type : "";
-    $("#pe-cat").value = p ? p.category : "spirits";
+    $("#pe-cat").value = p ? p.category : "";
     $("#pe-size").value = p ? p.size : "750 ml";
     $("#pe-price").value = p ? p.price : "";
     $("#pe-stock").value = p ? p.stock_qty : 0;
@@ -249,8 +258,8 @@
     const f = e.currentTarget, st = $(".form-status", f);
     if (!f.checkValidity()) { f.reportValidity(); return; }
     const row = {
-      name: $("#pe-name").value.trim(), type: $("#pe-type").value.trim(), category: $("#pe-cat").value,
-      size: $("#pe-size").value.trim(), price: parseInt($("#pe-price").value, 10) || 0,
+      name: $("#pe-name").value.trim(), type: $("#pe-type").value.trim(), category: $("#pe-cat").value.split(",").map((c) => c.trim()).filter(Boolean).join(", "),
+      size: $("#pe-size").value.trim(), price: Math.round((parseFloat($("#pe-price").value) || 0) * 100) / 100,
       stock_qty: parseInt($("#pe-stock").value, 10) || 0, badge: $("#pe-badge").value,
       sort: parseInt($("#pe-sort").value, 10) || 100, collect: $("#pe-collect").checked,
       featured: $("#pe-featured").checked, active: $("#pe-active").checked
@@ -265,6 +274,84 @@
     }
     if (error) { st.textContent = "Could not save: " + error.message; st.className = "form-status err"; return; }
     B.toast("Product saved"); close(); loadProducts();
+  });
+
+  /* ---------- Import products from an Odoo export (Excel or CSV) ---------- */
+  let importRows = [];
+  const norm = (h) => String(h || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const COLS = {
+    odoo_id: ["id", "external id"],
+    name: ["name", "product name", "product"],
+    price: ["list price", "sales price", "price", "list_price"],
+    stock: ["qty available", "quantity on hand", "on hand", "quantity", "stock"],
+    webcat: ["public categ ids", "website product category", "website category", "ecommerce categories", "categories"],
+    categ: ["categ id", "product category", "category"],
+    sku: ["default code", "internal reference", "sku", "reference"],
+    published: ["is published", "website published", "published"],
+    image: ["image url", "image"]
+  };
+  const cleanCat = (c) => String(c || "").split(",").map((x) => x.trim().replace(/^All \/ (Saleable \/ )?/i, "")).filter((x) => x && x !== "All").join(", ");
+  function loadXLSX() {
+    if (window.XLSX) return Promise.resolve();
+    return new Promise((ok, fail) => {
+      const t = document.createElement("script");
+      t.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; t.onload = ok; t.onerror = fail;
+      document.head.appendChild(t);
+    });
+  }
+  $("#import-open").onclick = () => { $("#import-card").hidden = false; $("#import-card").scrollIntoView({ behavior: "smooth" }); };
+  $("#import-close").onclick = () => { $("#import-card").hidden = true; };
+  $("#import-file").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const st = $("#import-status"); st.className = "form-status"; st.textContent = "Reading the file…";
+    try {
+      await loadXLSX();
+      const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+      const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+      if (!raw.length) throw new Error("The file is empty.");
+      const headers = Object.keys(raw[0]);
+      const pick = (key) => headers.find((h) => COLS[key].includes(norm(h)));
+      const H = Object.fromEntries(Object.keys(COLS).map((k) => [k, pick(k)]));
+      if (!H.name || !H.price) throw new Error("Couldn't find the Name and Sales Price columns. Please export them from Odoo.");
+      importRows = [];
+      for (const r of raw) {
+        const name = String(r[H.name] || "").trim();
+        const cat = cleanCat(H.webcat ? r[H.webcat] : "") || cleanCat(H.categ ? r[H.categ] : "");
+        if (!name) { // Odoo puts extra categories of the same product on the next row
+          const last = importRows[importRows.length - 1];
+          if (last && cat) last.category = [last.category, cat].filter(Boolean).join(", ");
+          continue;
+        }
+        const row = { name, category: cat, price: Number(String(r[H.price]).replace(/[^0-9.\-]/g, "")) || 0 };
+        // Every row gets the same fields, so nothing already saved (photos, featured…) is wiped
+        if (H.odoo_id) row.odoo_id = String(r[H.odoo_id] || "").trim() || null;
+        if (H.stock) row.stock_qty = Math.max(0, Math.floor(Number(r[H.stock]) || 0));
+        if (H.sku) row.sku = String(r[H.sku] || "").trim() || null;
+        if (H.published) row.active = /^(true|1|yes|y)$/i.test(String(r[H.published]).trim());
+        if (H.image) row.image_url = /^https:\/\//.test(String(r[H.image])) ? String(r[H.image]).trim() : null;
+        row.id = slug(row.odoo_id || row.name) || ("product-" + importRows.length);
+        importRows.push(row);
+      }
+      const ids = new Set(); importRows = importRows.filter((r) => !ids.has(r.id) && ids.add(r.id));
+      const found = ["price", "stock", "webcat", "categ", "sku", "published"].filter((k) => H[k]).map((k) => H[k]).join(", ");
+      $("#import-preview").innerHTML = `Found <b>${importRows.length}</b> products. Columns used: Name, ${esc(found)}.` +
+        (!H.stock ? "<br>No stock column: stock won't change (new products start at 0, so add stock before they can be bought)." : "") +
+        (!H.webcat && !H.categ ? "<br>No category column: products won't appear under shop categories." : "");
+      st.textContent = ""; $("#import-run").disabled = !importRows.length;
+    } catch (err) { st.textContent = err.message || "Couldn't read that file."; st.classList.add("err"); }
+  });
+  $("#import-run").addEventListener("click", async () => {
+    const st = $("#import-status"), btn = $("#import-run"); btn.disabled = true;
+    const vat = $("#import-vat").checked;
+    const rows = importRows.map((r) => ({ ...r, price: vat ? Math.round(r.price * 1.16 * 100) / 100 : r.price }));
+    let done = 0;
+    for (let i = 0; i < rows.length; i += 500) {
+      const { error } = await sb.from("products").upsert(rows.slice(i, i + 500), { onConflict: "id", defaultToNull: false });
+      if (error) { st.textContent = `Stopped after ${done} products: ${error.message}`; st.className = "form-status err"; btn.disabled = false; return; }
+      done += Math.min(500, rows.length - i); st.textContent = `Imported ${done} of ${rows.length}…`; st.className = "form-status";
+    }
+    st.textContent = `Done: ${done} products imported or updated. Add photos with Edit → Upload photo.`; st.className = "form-status ok";
+    loadProducts();
   });
 
   start();
