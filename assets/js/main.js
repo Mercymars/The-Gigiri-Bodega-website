@@ -107,11 +107,7 @@
     ["about", "About", "about.html"],
     ["contact", "Contact", "contact.html"]
   ];
-  const LOGO = `<a href="index.html" class="logo" aria-label="The Gigiri Bodega home">
-      <span class="logo-mark">♠</span><span><small>THE</small>GIGIRI<br>BODEGA</span>
-    </a>`;
-  // To use your real logo, replace LOGO above with:
-  // const LOGO = `<a href="index.html" class="logo-img"><img src="assets/images/logo.png" alt="The Gigiri Bodega" height="48"></a>`;
+  const LOGO = `<a href="index.html" class="logo-img" aria-label="The Gigiri Bodega home"><img src="assets/images/logo.png" alt="The Gigiri Bodega" width="480" height="279"></a>`;
 
   function renderHeader() {
     const slot = $('[data-include="header"]');
