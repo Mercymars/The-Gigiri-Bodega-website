@@ -1029,3 +1029,9 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.015em; }
   .home-hero .stamp-stack { font-size: clamp(1.5rem, 5vw, 2.2rem); }
   .home-hero .location-pill { top: 12px; bottom: auto; right: 12px; }
 }
+/* hero v5: always show the whole photo exactly as supplied, never cropped */
+.home-hero .hero-photo-bg { background-size: 100% 100%; background-position: center; }
+@media (max-width: 1199px) {
+  .home-hero .hero-photo-bg { aspect-ratio: 1280 / 309; }
+  .home-hero .location-pill { display: none; }
+}
